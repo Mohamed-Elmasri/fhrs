@@ -29,7 +29,7 @@ function mk2BookSec(b){const m=XB[b.id]||{};const rows=[];const row=(t,h)=>{if(h
   if((m.say||[]).length)row("ما قيل فيه",ul(m.say.map(x=>`<li><b>«${A(x.say)}»</b>${x.by||x.byn?` — ${sl(x.by,x.byn)}`:""}${x.via?` <span class="hint">(نقله ${A(x.via)})</span>`:""}${r2(x)}</li>`)));
   (m.yr||[]).forEach(x=>row("سنة تأليفه",`${A(x.y)}${x.how?` <span class="chip ty">${A(x.how)}</span>`:""}${x.clue?`<div class="sub">${A(x.clue)}</div>`:""}${q2(x)}${r2(x)}`));
   (m.stg||[]).forEach(x=>row("لمن كُتب",`<span class="chip st">${A(x.st)}</span>${x.say?` ${A(x.say)}`:""}${r2(x)}`));
-  (m.nm||[]).forEach(x=>row("عدد مسائله",`<b>${A(x.n)}</b>${x.mantuq?` منطوقاً: ${A(x.mantuq)}`:""}${x.mafhum?`، ومفهوماً: ${A(x.mafhum)}`:""}${x.by?` — عدّها ${A(x.by)}`:""}${r2(x)}`));
+  if((m.nm||[]).length)row("عدد مسائله",m.nm.map(x=>`<div class="m2nm"><b>${A(x.n)}</b>${x.mantuq||x.mafhum?`<span class="m2nmd">${x.mantuq?`<span>منطوقاً: ${A(x.mantuq)}</span>`:""}${x.mafhum?`<span>مفهوماً: ${A(x.mafhum)}</span>`:""}</span>`:""}${x.by?`<span class="hint">عدّها: ${A(x.by)}</span>`:""}${r2(x)}</div>`).join(""));
   if((m.mss||[]).length)row("نسخه الخطية",ul(m.mss.map(x=>`<li>${x.lib?A(x.lib):"ذُكر أن له نسخة خطية، ولم تُسمَّ مكتبتها"}${x.no?`: ${A(x.no)}`:""}${x.part?` <span class="hint">(${A(x.part)})</span>`:""}${r2(x)}</li>`)));
   if((m.th||[]).length)row("تحقيقاته",ul(m.th.map(x=>`<li>${x.kind?`<span class="chip ty">${A(x.kind)}</span> `:""}${A(x.where||"")}${x.y?`، ${A(x.y)}`:""}${x.part?` — ${A(x.part)}`:""}${r2(x)}</li>`)));
   const sm=sameOf(b);if(sm.length)row("بالعنوان نفسه",sm.sort(bByD).map(x=>`${bLink(x)}${SM[x.a]?` لـ${sLink(SM[x.a])}`:""}`).join("، "));
@@ -54,6 +54,50 @@ if(typeof mkBookSec==="function"){const f0=mkBookSec;window.mkBookSec=mkBookSec=
 if(typeof mkSchSec==="function"){const g0=mkSchSec;window.mkSchSec=mkSchSec=function(id){return g0(id).concat(mk2SchSec(id))}}
 window.mk2BookSec=mk2BookSec;window.mk2SchSec=mk2SchSec;
 
+
+/* ===== دليل الطبعات بالشكل الجديد (MK2.ED) ===== */
+const EDX=M2.ED||{};
+const IC={tg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.9 3.6c.7.5 1.7.1 1.9-.7L23 5.6c.2-1-.6-1.7-1.5-1.3ZM9.6 14.3l8.6-6.5-6.9 7.8-.3 3.2-1.4-4.5Z" fill="currentColor"/></svg>',
+ web:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+ archive:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4H3zM5 9h14v10H5zM10 13h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+ blog:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z M14 4v5h5 M8 13h8 M8 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+ page:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Zm0 6v5m0 3v.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" fill="currentColor"/></svg>'};
+const kOf=u=>/t\.me\//.test(u)?"tg":/archive\.org/.test(u)?"archive":/blogspot|blog\./.test(u)?"blog":"web";
+const lk=(u,t,k)=>u?`<a class="edl" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(t||u)}" aria-label="${esc(t||u)}">${IC[k||kOf(u)]}</a>`:"";
+const ST_CLS={"قوية":"ok","متوسطة":"mid","ضعيفة":"weak"};
+function edNew(b){const D=EDX[b.id];if(!D)return"";const E={};(D.eds||[]).forEach(e=>E[e.id]=e);const rec=E[D.rec&&D.rec.id]||{};const nmE=e=>e?(e.ed&&e.ed!=="لم يُسمَّ"?e.ed:(e.pub||e.ed||"")):"";
+  const pg=e=>(e.pg||[]).map(([n,w])=>`<span class="edpg" ${w?`title="${esc(w)}"`:""}>${A(n)}${w?`<small>${A(w)}</small>`:""}</span>`).join("")||`<span class="hint">—</span>`;
+  const links=e=>(e.links||[]).map(l=>lk(l.u,l.t,l.k)).join("");
+  const warns=e=>(e.warn||[]).length?`<details class="edw"><summary>${IC.warn}<span>${ar(e.warn.length)}</span></summary><ul>${e.warn.map(w=>`<li>${A(w.t)} ${lk(w.u,"المصدر")}</li>`).join("")}</ul></details>`:"";
+  let h=`<div class="ed2">`;
+  /* الموصى بها */
+  h+=`<div class="edrec"><div class="edrech"><span class="edlab">${IC.star}الطبعة الموصى بها</span><span class="chip edst ed-${ST_CLS[D.rec.st]||"weak"}" title="${esc(D.rec.stwhy||"")}">ترجيح ${A(D.rec.st)}</span></div>
+  <div class="edrect">تحقيق ${A(rec.ed||"")}${rec.pub?` <span class="hint">· ${A(rec.pub)}</span>`:""}</div>
+  <div class="edmeta">${rec.kind?`<span>${A(rec.kind)}</span>`:""}${rec.yr?`<span>${A(rec.yr)}</span>`:""}${rec.note?`<span>${A(rec.note)}</span>`:""}</div>
+  <p>${A(D.rec.why)}</p><div class="edls">${links(rec)}${warns(rec)}</div></div>`;
+  /* جدول الطبعات */
+  const rows=(D.eds||[]).filter(e=>!e.unk);const unk=(D.eds||[]).filter(e=>e.unk);
+  h+=`<h5 class="edh">الطبعات <span class="hint">(${ar(rows.length)})</span></h5><div class="edtw"><table class="edt edcards"><thead><tr><th>المحقق</th><th>الناشر</th><th>الطبعة</th><th>الصفحات</th><th>ملحوظة</th><th>الملفات</th></tr></thead><tbody>`+
+   rows.map(e=>`<tr class="${e.id===D.rec.id?"isrec":""}"><th>${A(e.ed)}${e.id===D.rec.id?` <span class="edtag rec">الموصى بها</span>`:""}${e.latest?` <span class="edtag new">الأحدث</span>`:""}${e.kind?`<div class="hint">${A(e.kind)}</div>`:""}</th><td data-l="الناشر">${A(e.pub||"—")}</td><td class="nw" data-l="الطبعة">${A(e.yr||"—")}</td><td class="nw" data-l="الصفحات">${pg(e)}</td><td data-l="ملحوظة">${A(e.note||"")}${warns(e)}</td><td class="nw" data-l="الملفات">${links(e)||`<span class="hint">—</span>`}</td></tr>`).join("")+`</tbody></table></div>`;
+  if(unk.length)h+=`<p class="edunk"><span class="hint">ذُكرت بلا بيانات:</span> ${unk.map(e=>`<span class="chip">${A(e.ed)}</span>`).join(" ")} <span class="hint">${A(unk[0].note||"")}</span></p>`;
+  /* الثناء */
+  if((D.pr||[]).length)h+=`<h5 class="edh">الثناء والتوصيات</h5><div class="edpr">${D.pr.map(p=>`<figure class="edq"><blockquote>«${A(p.q)}»</blockquote><figcaption><span class="edtag">${A(p.w||"")}</span> ${A(p.by)} ${lk(p.u,"المصدر")}${(p.eds||[]).length?`<div class="edfor">${p.eds.map(i=>`<span class="chip">${A(nmE(E[i])||i)}</span>`).join(" ")}</div>`:""}</figcaption></figure>`).join("")}</div>`;
+  /* المقدمة التحقيقية */
+  const I=D.intro;if(I){const ie=E[I.ed]||{};
+   h+=`<h5 class="edh">المقدمة التحقيقية</h5><div class="edin"><div class="edinh"><b>تحقيق ${A(ie.ed||"")}</b>${ie.pub?` <span class="hint">· ${A(ie.pub)}</span>`:""}<span class="chip st">${A(I.tier)}</span><span class="chip" title="درجة الدليل: أ١ قُرئت مباشرة، أ٢ وصفها مصدر صريح، ب رسالة لم توصف، ج لا دليل">دليل ${A(I.gr)}</span></div>
+   <dl class="edfacts">${(I.facts||[]).map(([k,v])=>`<div><dt>${A(k)}</dt><dd>${A(v)}</dd></div>`).join("")}</dl>
+   <ol class="edparts">${(I.pt||[]).map(([t,p])=>`<li><span>${A(t)}</span>${p&&I.base?`<a class="edpgl" href="${esc(I.base+p)}" target="_blank" rel="noopener" title="افتح الصفحة في «الجامع»">ص ${ar(p)}</a>`:""}</li>`).join("")}</ol>
+   ${(I.others||[]).length?`<div class="edino"><span class="hint">مقدمات الطبعات الأخرى:</span><ul>${I.others.map(o=>`<li><b>${A(nmE(E[o.ed])||o.ed)}</b>${o.tier?` <span class="chip">${A(o.tier)}</span>`:""}: ${A(o.t)} ${lk(o.u,"الجامع")}</li>`).join("")}</ul></div>`:""}
+   ${I.nt?`<p class="hint">${A(I.nt)}</p>`:""}</div>`}
+  /* التعارضات والنواقص */
+  if((D.conf||[]).length)h+=`<h5 class="edh">تعارضات</h5><div class="edtw"><table class="edt edc edcards"><thead><tr><th>المسألة</th><th>قول</th><th>وقول</th><th>ملحوظة</th></tr></thead><tbody>${D.conf.map(c=>`<tr><th>${A(c.t)}</th><td data-l="قول">${A(c.a)}</td><td data-l="وقول">${A(c.b)}</td><td class="hint" ${c.x?`data-l="ملحوظة"`:""}>${A(c.x||"")}</td></tr>`).join("")}</tbody></table></div>`;
+  if((D.gaps||[]).length)h+=`<h5 class="edh">لم يوقف عليه</h5><div class="edgaps">${D.gaps.map(g=>`<span>${A(g)}</span>`).join("")}</div>`;
+  const e0=(typeof MKE!=="undefined"&&MKE[b.id])||{};
+  h+=`<p class="hint edsrc">من «دليل طبعات كتب الحنابلة» (الكتاب رقم ${ar(e0.n||"")} من ١٠٤) للشيخ د. أحمد ياسين، بحث أكتوبر ٢٠٢٦ من الويب والفهارس وقنوات تيليجرام ومنصة X، وقُرئت المقدمات من «الجامع» و«الشاملة». بيانات الطبعات منقولة من نتائج البحث ولم يُتحقق منها جميعاً بصفحات العنوان، وما وُسم «استنتاج» فهو استنتاج الباحث.</p></div>`;
+  return h}
+if(typeof mkEdSec==="function"){const e0=mkEdSec;window.mkEdSec=mkEdSec=function(b){return EDX[b.id]?edNew(b):e0(b)}}
 /* ===== الفهارس ===== */
 const li=h=>h;
 const bRow=(b,extra)=>`<li>${bLink(b)}${SM[b.a]?` — ${esc(SM[b.a].name)}${dT(SM[b.a])}`:""}${extra||""}</li>`;
