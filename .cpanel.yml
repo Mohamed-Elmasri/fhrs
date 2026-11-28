@@ -1,0 +1,7 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home4/mmelmasri/fhrs.mdarej.com/
+    - /bin/cp index.html data.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js .htaccess $DEPLOYPATH
+    - /bin/mkdir -p ${DEPLOYPATH}fonts
+    - /bin/cp fonts/*.ttf fonts/site-fonts.css ${DEPLOYPATH}fonts/
