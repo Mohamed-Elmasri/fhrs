@@ -18,7 +18,16 @@ cp fonts/*.ttf fonts/site-fonts.css "${DEPLOYPATH}fonts/"
 
 if [ "$BRANCH" = "staging" ]; then
   # إعدادات الفولدر: كلمة السر (ملفها تكتبه cPanel من Directory Privacy) ومنع الأرشفة
-  cp tools/staging/htaccess "${DEPLOYPATH}.htaccess"
+  # يبقى قسم cPanel (Directory Privacy) كما هو، وإن لم يوجد بعد تُضاف حماية بنفس ملف كلمات السر
+  PPD=$(awk '/Section managed by cPanel: Password Protected/{f=1;print prev} f{print} /End section managed by cPanel: Password Protected/{getline;print;exit} {prev=$0}' "${DEPLOYPATH}.htaccess" 2>/dev/null || true)
+  if [ -z "$PPD" ]; then
+    PPD='AuthType Basic
+AuthName "fhrs staging"
+AuthUserFile "/home4/mmelmasri/.htpasswds/fhrs.mdarej.com/staging/passwd"
+Require valid-user'
+  fi
+  { cat tools/staging/htaccess; echo; echo "$PPD"; } > "${DEPLOYPATH}.htaccess.new"
+  mv "${DEPLOYPATH}.htaccess.new" "${DEPLOYPATH}.htaccess"
   printf 'User-agent: *\nDisallow: /\n' > "${DEPLOYPATH}robots.txt"
   cp tools/staging/staging.js "$DEPLOYPATH"
   # أيقونات الموقع وصورة المشاركة موجودة في جذر الموقع فقط

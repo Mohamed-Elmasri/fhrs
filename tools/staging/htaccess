@@ -1,9 +1,4 @@
 # نسخة Staging من الموسوعة: خاصة بالمراجعة
-AuthType Basic
-AuthName "fhrs staging"
-AuthUserFile "/home4/mmelmasri/.htpasswds/fhrs.mdarej.com/staging/passwd"
-Require valid-user
-
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow"
 </IfModule>
