@@ -8,7 +8,6 @@
    - نسخة المطور: في الـ artifact (غير fhrs.mdarej.com) زر يُظهر الدليل كاملاً كما كان.
    لتعميمه على كتاب آخر: أضف بياناته إلى PILOT_ED ومعرّفه إلى PILOT. */
 (function(){
-const PILOT=new Set(["zad"]);
 const IS_SITE=/(^|\.)fhrs\.mdarej\.com$/.test(location.hostname);
 /* «نسخة المطور» زر في هيدر Staging فقط (tools/staging/staging.js يعرّف fhrsDev)؛ النسخة العامة بلا زر */
 const DEV=()=>typeof window.fhrsDev==="function"&&!!window.fhrsDev();
@@ -34,6 +33,9 @@ const PILOT_ED={zad:{eds:[
  {ed:"عبد الله بن عبد العزيز بن عقيل",pub:"مدار الوطن",no:"",yr:"١٤٢٥هـ / ٢٠٠٤م",pg:"٤٢",form:"مطبوعة",
   desc:"«زيادات الزاد على المقنع»",links:[]}
 ]}};
+/* بقية الكتب من pilot_ed.js (مستخرجة من دليل الطبعات)، وبيانات الزاد أعلاه مراجعة يدويًّا فتتقدم عليها */
+Object.keys(window.PILOT_ED_ALL||{}).forEach(k=>{if(!PILOT_ED[k])PILOT_ED[k]=window.PILOT_ED_ALL[k]});
+const PILOT=new Set(Object.keys(PILOT_ED));
 
 const IC={web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
  tg:'<svg viewBox="0 0 24 24"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.9 3.6c.7.5 1.7.1 1.9-.7L23 5.6c.2-1-.6-1.7-1.5-1.3ZM9.6 14.3l8.6-6.5-6.9 7.8-.3 3.2-1.4-4.5Z" fill="currentColor"/></svg>',
@@ -46,13 +48,17 @@ const KIND_T={web:"موقع",tg:"تيليجرام",archive:"أرشيف",pdf:"م�
 const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const T=(v,src)=>src?`<span title="${E(src)}">${E(v)}</span>`:E(v);
 
+const ORD=["","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة","الثامنة","التاسعة","العاشرة","الحادية عشرة"];
+const noTxt=v=>{const m=String(v||"").match(/^ط\s?([0-9٠-٩]+)$/);if(!m)return v;const n=+m[1].replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));return ORD[n]||v};
 function edPilot(b){const D=PILOT_ED[b.id];if(!D)return"";
-  const eds=D.eds;
-  const H=["#","المحقق","الناشر","الطبعة","سنة الطبع","الصفحات","رقمية أو مطبوعة","نسخ التحقيق","ملاحظات","الروابط"];
+  const eds=D.eds||[];
+  if(!eds.length)return `<p class="hint pe-none">${E(D.none||"لم يوقف له على طبعة.")}</p>`;
   const lnk=e=>{const seen=new Set();return (e.links||[]).filter(([,,u])=>!seen.has(u)&&seen.add(u)).map(([k,t,u])=>`<a class="edl" href="${E(u)}" target="_blank" rel="noopener" title="${E(t)} — ${KIND_T[k]||""}" aria-label="${E(t)}">${IC[k]||IC.web}</a>`).join("")};
-  const tr=(e,i)=>`<tr class="${i===0?"first":""}"><td><span class="pe-n num">${ar(i+1)}</span></td><td>${e.ed?E(e.ed):`<span class="hint">لم يُسمَّ</span>`}</td><td>${E(e.pub)}</td><td>${E(e.no)}</td><td>${T(e.yr,e.yrs)}</td><td>${e.pg?T(e.pg,e.pgs):""}</td><td>${E(e.form)}</td><td>${E(e.mss)}</td><td class="pe-d">${[e.desc,e.note].filter(Boolean).map(E).join("، ")}</td><td class="pe-l"><div>${lnk(e)}</div></td></tr>`;
+  const C=[["المحقق",e=>e.ed?E(e.ed):`<span class="hint">لم يُسمَّ</span>`,e=>1],["الناشر",e=>E(e.pub)],["الطبعة",e=>E(noTxt(e.no))],["سنة الطبع",e=>T(e.yr,e.yrs)],["الصفحات",e=>e.pg?T(e.pg,e.pgs):""],["رقمية أو مطبوعة",e=>E(e.form)],["نسخ التحقيق",e=>E(e.mss)],["ملاحظات",e=>[e.desc,e.note].filter(Boolean).map(E).join("، "),null,"pe-d"],["الروابط",e=>lnk(e)?`<div>${lnk(e)}</div>`:"",null,"pe-l"]];
+  const cols=C.filter(c=>c[0]==="المحقق"||eds.some(e=>c[1](e)));
+  const tr=(e,i)=>`<tr class="${i===0?"first":""}"><td><span class="pe-n num">${ar(i+1)}</span></td>${cols.map(c=>`<td${c[3]?` class="${c[3]}"`:""}>${c[1](e)}</td>`).join("")}</tr>`;
   return `<div class="pe-plain">
-  <div class="pe-wrap"><table class="pe-t" data-table="off"><thead><tr>${H.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${eds.map(tr).join("")}</tbody></table></div>
+  <div class="pe-wrap"><table class="pe-t" data-table="off"><thead><tr><th>#</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${eds.map(tr).join("")}</tbody></table></div>
   </div>`}
 
 /* القسم: نسخة المستخدم للكتب المجرَّبة، والدليل كاملاً في نسخة المطور */
@@ -67,7 +73,7 @@ const prevSec=showBookSec;
 showBookSec=function(b,au,base,k,sib){if(!PILOT.has(b.id)||DEV())return prevSec(b,au,base,k,sib);
   const ex=EXB[b.id];delete EXB[b.id];
   try{prevSec(b,au,base,k,sib)}finally{if(ex)EXB[b.id]=ex}
-  const h=document.getElementById("bx-ed");if(h){const t=[...h.childNodes].find(n=>n.nodeType===3);if(t){t.textContent="دليل الطبعات ";const n=PILOT_ED[b.id]?.eds.length;if(n&&!h.querySelector(".h4c")){const sp=document.createElement("span");sp.className="num h4c";sp.textContent=ar(n);t.after(sp)}}}};
+  const h=document.getElementById("bx-ed");if(h){const t=[...h.childNodes].find(n=>n.nodeType===3);if(t){t.textContent="دليل الطبعات ";const n=(PILOT_ED[b.id]?.eds||[]).length;if(n&&!h.querySelector(".h4c")){const sp=document.createElement("span");sp.className="num h4c";sp.textContent=ar(n);t.after(sp)}}}};
 
 /* طباعة البطاقة: الدليل غير محدد إلا باختياره */
 const prevPrint=openCardPrint;
@@ -85,7 +91,7 @@ const css=document.createElement("style");css.textContent=`
 .pe-c{background:var(--sunk);border-radius:20px;padding:0 9px;font-size:.9em}.pe-s{font-weight:400;font-size:.85em;margin-inline-start:auto}
 .pe-plain{margin:4px 0 12px}.pe-plain .pe-s{margin:0 0 6px;font-size:.88em}
 .pe-wrap{overflow-x:auto;padding:0}
-.pe-t{width:100%;border-collapse:collapse;font-size:.92em;min-width:760px}
+.pe-t{width:100%;border-collapse:collapse;font-size:.92em;min-width:640px}
 .pe-t th{background:var(--sunk);color:var(--muted);font-weight:600;font-size:.85em;text-align:start;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
 .pe-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;font-weight:500;line-height:1.5}
 .pe-t td.pe-d{font-weight:400;min-width:180px}
