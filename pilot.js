@@ -68,11 +68,12 @@ window.mkEdSec=mkEdSec=function(b){if(!PILOT.has(b.id))return prevEd(b);
   return devBtn(b)+(DEV()?`<details class="pe-fold" open><summary>الدليل كاملاً (نسخة المطور)</summary>${prevEd(b)}</details>`:edPilot(b))};
 document.addEventListener("change",e=>{const c=e.target.closest("[data-pedev]");if(!c)return;localStorage.setItem("fhrs-dev",c.checked?"1":"0");const y=drawer.scrollTop;showBook(c.dataset.pedev);requestAnimationFrame(()=>drawer.scrollTop=y)});
 
-/* البطاقة: عنوان القسم «دليل الطبعات»، وإخفاء الأمثلة (تبقى في الفهارس وفي البيانات) */
+/* البطاقة: عنوان القسم «دليل الطبعات»، وإخفاء «طبعاته» حين يوجد الجدول، وإخفاء الأمثلة (تبقى في الفهارس وفي البيانات) */
 const prevSec=showBookSec;
 showBookSec=function(b,au,base,k,sib){if(!PILOT.has(b.id)||DEV())return prevSec(b,au,base,k,sib);
   const ex=EXB[b.id];delete EXB[b.id];
   try{prevSec(b,au,base,k,sib)}finally{if(ex)EXB[b.id]=ex}
+  if((PILOT_ED[b.id]?.eds||[]).length){const ht=document.getElementById("bx-tab");if(ht){let n=ht.nextElementSibling;while(n&&n.tagName!=="H4"){const x=n;n=n.nextElementSibling;x.remove()}ht.remove();document.querySelectorAll('[data-jump="bx-tab"]').forEach(x=>x.remove())}}
   const h=document.getElementById("bx-ed");if(h){const t=[...h.childNodes].find(n=>n.nodeType===3);if(t){t.textContent="دليل الطبعات ";const n=(PILOT_ED[b.id]?.eds||[]).length;if(n&&!h.querySelector(".h4c")){const sp=document.createElement("span");sp.className="num h4c";sp.textContent=ar(n);t.after(sp)}}}};
 
 /* طباعة البطاقة: الدليل غير محدد إلا باختياره */
