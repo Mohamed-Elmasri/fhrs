@@ -1,0 +1,104 @@
+/* ===== تعديلات اجتماع ١٦ ديسمبر ٢٠٢٦ — تجربة على «زاد المستقنع» فقط =====
+   - دليل الطبعات قائمة منسدلة مطوية، ولا يدخل في طباعة البطاقة إلا باختياره.
+   - يُخفى من العرض (ويبقى في البيانات MK_ED وMK2.ED): «الموصى بها» ومستوى الترجيح وسببه، و«ضمن متون طالب العلم»،
+     والأوصاف المطولة، وكلمة «البائع»، وملخصات الروابط، و«لم يتحقق»، والمقدمة التحقيقية وفهارسها، والتعارضات والنواقص،
+     والثناء والتوصيات (مؤجلة حتى تُرتب)، وقسم الأمثلة.
+   - يبقى: الطبعة، والمحقق في خانة، والناشر، وسنة الطبع (آخر طبعة وآخر سنة)، والصفحات، والوصف، والمعلومة المهمة،
+     ورقمية أو مطبوعة، ونسخ التحقيق. الطبعة الأرجح رقم ١ دائماً. الروابط كلها معاً بأيقونة نوعها، بلا تلخيص.
+   - نسخة المطور: في الـ artifact (غير fhrs.mdarej.com) زر يُظهر الدليل كاملاً كما كان.
+   لتعميمه على كتاب آخر: أضف بياناته إلى PILOT_ED ومعرّفه إلى PILOT. */
+(function(){
+const PILOT=new Set(["zad"]);
+const IS_SITE=/(^|\.)fhrs\.mdarej\.com$/.test(location.hostname);
+/* «نسخة المطور» زر في هيدر Staging فقط (tools/staging/staging.js يعرّف fhrsDev)؛ النسخة العامة بلا زر */
+const DEV=()=>typeof window.fhrsDev==="function"&&!!window.fhrsDev();
+
+/* بيانات العرض الجديدة (نسخة المستخدم). المصدر بجانب كل معلومة في title يظهر عند الوقوف عليها. */
+const PILOT_ED={zad:{eds:[
+ {ed:"عبد المحسن بن محمد القاسم",pub:"الرياض",no:"الثانية",yr:"١٤٤٥هـ / ٢٠٢٤م",yrs:"صفحة الحقوق في ملف نسخة الحفظ على موقع المحقق (ص ٤)",
+  pg:"٣٩٩",pgs:"نسخة الحفظ، بحسب صفحة الحقوق",form:"مطبوعة ورقمية",mss:"محقق على تسع نسخ خطية، منها نسخة مقروءة على المصنف",
+  desc:"نسختان: نسخة بحواشي التحقيق، ونسخة مجردة للحفظ",
+  links:[["web","موقع المحقق","https://a-alqasim.com/books/0602zaad/"],["pdf","ملف نسخة الحفظ","https://files.a-alqasim.com/books/mutoon/060201Zaad.pdf"],["archive","أرشيف الإنترنت","https://archive.org/details/0502ZaadAlMustagniaAlQasim"],["review","ملحوظات على الطبعة الثانية","https://t.me/KutubHanbalia/328"]]},
+ {ed:"عبد الرحمن بن علي العسكر",pub:"مدار الوطن، الرياض",no:"الثانية",yr:"",pg:"٣٠٣",pgs:"ملف المكتبة العلمية",form:"مطبوعة",
+  desc:"ويليه للمحقق «فصول مهمة على زاد المستقنع»",
+  links:[["tg","المكتبة الوقفية","https://t.me/waqfeya_pdf/27866"],["tg","المكتبة العلمية","https://t.me/ilmiya_pdf/192675"],["shamela","المكتبة الشاملة","https://shamela.ws/book/11230"],["review","ملتقى أهل الحديث","https://al-maktaba.org/book/31617/27797"]]},
+ {ed:"عبد الرحمن بن علي العسكر",pub:"دار الصميعي",no:"",yr:"",pg:"٢٤٩ (غلاف)، ٣١٠ (مجلد مع الفصول)",form:"مطبوعة",
+  mss:"مصححة على عشر نسخ بين مخطوطة ومطبوعة",links:[]},
+ {ed:"محمد بن عبد الله الهبدان",pub:"دار ابن الجوزي، الدمام",no:"الثانية",yr:"",yrs:"",pg:"٤٢٠",pgs:"ملف الطبعة الأولى (صفر ١٤٢٧هـ) في «الجامع»",form:"مطبوعة",
+  mss:"محقق على أربع نسخ خطية",note:"وطبعته الأولى في صفر ١٤٢٧هـ",
+  links:[["jam","الجامع (الطبعة الأولى)","https://aljam3.com/ar/34998"],["tg","المكتبة العلمية","https://t.me/ilmiya_pdf/192714"],["tg","الباحث العلمي","https://t.me/Ba7ith2/280564"],["review","ملاحظات علي بن أمير المالكي","http://ali-almaliki.blogspot.com/2015/12/blog-post_87.html"]]},
+ {ed:"سليم الهلالي",pub:"دار ابن حزم",no:"الأولى",yr:"١٤٣٣هـ / ٢٠١٢م",pg:"٤١٦ أو ٤٢١",form:"مطبوعة",
+  desc:"وبذيله حاشية السعدي",links:[]},
+ {ed:"",pub:"إثراء المتون",no:"",yr:"١٤٤٦هـ / ٢٠٢٥م",pg:"",form:"رقمية ومطبوعة",
+  mss:"محقق على سبع نسخ خطية مع الرجوع إلى ١١ نسخة",links:[]},
+ {ed:"عبد الله بن عبد العزيز بن عقيل",pub:"مدار الوطن",no:"",yr:"١٤٢٥هـ / ٢٠٠٤م",pg:"٤٢",form:"مطبوعة",
+  desc:"«زيادات الزاد على المقنع»",links:[]}
+]}};
+
+const IC={web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+ tg:'<svg viewBox="0 0 24 24"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.9 3.6c.7.5 1.7.1 1.9-.7L23 5.6c.2-1-.6-1.7-1.5-1.3ZM9.6 14.3l8.6-6.5-6.9 7.8-.3 3.2-1.4-4.5Z" fill="currentColor"/></svg>',
+ archive:'<svg viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9h14v10H5zM10 13h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+ pdf:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 11v6m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ review:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z M14 7l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+ shamela:'<svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+ jam:'<svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'};
+const KIND_T={web:"موقع",tg:"تيليجرام",archive:"أرشيف",pdf:"ملف PDF",review:"مقال أو تقييم للطبعة",shamela:"الشاملة",jam:"الجامع"};
+const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const T=(v,src)=>src?`<span title="${E(src)}">${E(v)}</span>`:E(v);
+
+function edPilot(b){const D=PILOT_ED[b.id];if(!D)return"";
+  const eds=D.eds;
+  const H=["#","المحقق","الناشر","الطبعة","سنة الطبع","الصفحات","رقمية أو مطبوعة","نسخ التحقيق","ملاحظات","الروابط"];
+  const lnk=e=>{const seen=new Set();return (e.links||[]).filter(([,,u])=>!seen.has(u)&&seen.add(u)).map(([k,t,u])=>`<a class="edl" href="${E(u)}" target="_blank" rel="noopener" title="${E(t)} — ${KIND_T[k]||""}" aria-label="${E(t)}">${IC[k]||IC.web}</a>`).join("")};
+  const tr=(e,i)=>`<tr class="${i===0?"first":""}"><td><span class="pe-n num">${ar(i+1)}</span></td><td>${e.ed?E(e.ed):`<span class="hint">لم يُسمَّ</span>`}</td><td>${E(e.pub)}</td><td>${E(e.no)}</td><td>${T(e.yr,e.yrs)}</td><td>${e.pg?T(e.pg,e.pgs):""}</td><td>${E(e.form)}</td><td>${E(e.mss)}</td><td class="pe-d">${[e.desc,e.note].filter(Boolean).map(E).join("، ")}</td><td class="pe-l"><div>${lnk(e)}</div></td></tr>`;
+  return `<div class="pe-plain">
+  <div class="pe-wrap"><table class="pe-t" data-table="off"><thead><tr>${H.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${eds.map(tr).join("")}</tbody></table></div>
+  </div>`}
+
+/* القسم: نسخة المستخدم للكتب المجرَّبة، والدليل كاملاً في نسخة المطور */
+const prevEd=window.mkEdSec;
+const devBtn=b=>"";
+window.mkEdSec=mkEdSec=function(b){if(!PILOT.has(b.id))return prevEd(b);
+  return devBtn(b)+(DEV()?`<details class="pe-fold" open><summary>الدليل كاملاً (نسخة المطور)</summary>${prevEd(b)}</details>`:edPilot(b))};
+document.addEventListener("change",e=>{const c=e.target.closest("[data-pedev]");if(!c)return;localStorage.setItem("fhrs-dev",c.checked?"1":"0");const y=drawer.scrollTop;showBook(c.dataset.pedev);requestAnimationFrame(()=>drawer.scrollTop=y)});
+
+/* البطاقة: عنوان القسم «دليل الطبعات»، وإخفاء الأمثلة (تبقى في الفهارس وفي البيانات) */
+const prevSec=showBookSec;
+showBookSec=function(b,au,base,k,sib){if(!PILOT.has(b.id)||DEV())return prevSec(b,au,base,k,sib);
+  const ex=EXB[b.id];delete EXB[b.id];
+  try{prevSec(b,au,base,k,sib)}finally{if(ex)EXB[b.id]=ex}
+  const h=document.getElementById("bx-ed");if(h){const t=[...h.childNodes].find(n=>n.nodeType===3);if(t){t.textContent="دليل الطبعات ";const n=PILOT_ED[b.id]?.eds.length;if(n&&!h.querySelector(".h4c")){const sp=document.createElement("span");sp.className="num h4c";sp.textContent=ar(n);t.after(sp)}}}};
+
+/* طباعة البطاقة: الدليل غير محدد إلا باختياره */
+const prevPrint=openCardPrint;
+openCardPrint=function(){prevPrint();if(!CUR||!PILOT.has(CUR.id))return;
+  document.querySelectorAll("#cpm-secs label").forEach(l=>{if(/^\s*دليل الطبعات/.test(l.textContent)){const i=l.querySelector("input");if(i){i.checked=false;i.dispatchEvent(new Event("change",{bubbles:true}))}}})};
+
+const css=document.createElement("style");css.textContent=`
+.pe-fold{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:6px 0 12px}
+.pe-fold>.pe-h,.pe-fold>summary{padding:10px 14px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px;flex-wrap:wrap;list-style:none}
+.pe-fold>.pe-h{border-bottom:1px solid var(--line)}.pe-fold>summary{cursor:pointer}
+.pe-fold>summary::-webkit-details-marker{display:none}
+.pe-fold>summary::before{content:"◂";font-size:.9em;transition:transform .15s;display:inline-block}
+.pe-fold[open]>summary::before{transform:rotate(-90deg)}
+.pe-fold[open]>summary{border-bottom:1px solid var(--line)}
+.pe-c{background:var(--sunk);border-radius:20px;padding:0 9px;font-size:.9em}.pe-s{font-weight:400;font-size:.85em;margin-inline-start:auto}
+.pe-plain{margin:4px 0 12px}.pe-plain .pe-s{margin:0 0 6px;font-size:.88em}
+.pe-wrap{overflow-x:auto;padding:0}
+.pe-t{width:100%;border-collapse:collapse;font-size:.92em;min-width:760px}
+.pe-t th{background:var(--sunk);color:var(--muted);font-weight:600;font-size:.85em;text-align:start;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+.pe-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;font-weight:500;line-height:1.5}
+.pe-t td.pe-d{font-weight:400;min-width:180px}
+.pe-t tr.first td{background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.pe-t tr.first td:first-child{box-shadow:inset -4px 0 0 var(--gold)}
+.pe-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);font-weight:700;color:var(--accent)}
+.pe-t tr.first .pe-n{background:var(--gold);color:#fff}
+.pe-t span[title]{border-bottom:1px dotted var(--muted);cursor:help}
+.pe-l{width:76px}.pe-l>div{display:grid;grid-template-columns:repeat(2,30px);gap:4px}.pe-l .edl{margin:0}
+.pe-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 12px 10px}
+.pe-src{padding:0 12px 10px;margin:0;font-size:.82em}
+.pe-dev{display:inline-flex;align-items:center;gap:6px;font-size:.82em;color:var(--muted);margin:2px 0 4px;cursor:pointer}
+@media (max-width:560px){.pe-s{margin-inline-start:0;width:100%}}
+@media print{.pe-dev{display:none}.pe-t{min-width:0}}`;
+document.head.appendChild(css);
+})();
