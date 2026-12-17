@@ -60,6 +60,7 @@ function splitPg(pg){let s=String(pg||"").trim(),pages="",vol=null,extra="";if(!
   extra=s.replace(/[()]/g,"").replace(/^[\s،,]+|[\s،,]+$/g,"").trim();
   if(vol==null){pages=String(pg).trim();extra=""}
   pages=pages.replace(/(^|\s)(نحو|تقريبًا|تقريباً|تقريبا)(\s|$)/g," ").replace(/([٠-٩])\s*ص/g,"$1").replace(/ص\s*([٠-٩])/g,"$1").trim();
+  {const nums=(pages.match(/[٠-٩]+(?:[–-][٠-٩]+)?/g)||[]);if(nums.length>1&&!nums.some(x=>/[–-]/.test(x))){const v=nums.map(x=>+x.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));const r=/\+/.test(pages)?v.reduce((a,b)=>a+b,0):Math.min(...v);pages=String(r).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d])}}
   return{vol,pages,extra}}
 function edPilot(b){const D=PILOT_ED[b.id];if(!D)return"";
   const eds=D.eds||[];
