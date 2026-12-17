@@ -5,7 +5,7 @@
 set -e
 SITE=/home4/mmelmasri/fhrs.mdarej.com/
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
-FILES="index.html data.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js"
+FILES="index.html data.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js pilot_pre.js pilot_ed.js pilot.js"
 
 if [ "$BRANCH" = "staging" ]; then
   DEPLOYPATH=${SITE}staging/

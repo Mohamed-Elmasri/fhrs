@@ -14,7 +14,7 @@ index.html data.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js
 import os, re, sys, shutil, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, 'src')
-JS = ['data.js', 'data_mk.js', 'map.js', 'himg.js', 'app.js', 'data_mk2.js', 'mk2.js']
+JS = ['data.js', 'data_mk.js', 'map.js', 'himg.js', 'app.js', 'data_mk2.js', 'mk2.js', 'pilot_pre.js', 'pilot_ed.js', 'pilot.js']
 FONT_IDS = {
     '23542bfd6f9abdc630bb58fb2ea3b1bc': 'Amiri-Regular.ttf',
     '298a622411821fd2c17633875851c0b5': 'Amiri-Bold.ttf',
@@ -34,7 +34,7 @@ HEAD = '''<meta name="viewport" content="width=device-width,initial-scale=1">
 
 def main():
     for f in ['index.html'] + JS:
-        if not os.path.exists(os.path.join(SRC, f)) and f not in ('data_mk2.js', 'mk2.js'):
+        if not os.path.exists(os.path.join(SRC, f)) and f not in ('data_mk2.js', 'mk2.js', 'pilot_pre.js', 'pilot_ed.js', 'pilot.js'):
             sys.exit('ناقص: ' + f)
     html = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
     if '<meta charset' not in html[:300]:
