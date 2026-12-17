@@ -59,7 +59,7 @@ function splitPg(pg){let s=String(pg||"").trim(),pages="",vol=null,extra="";if(!
   else if(m=s.match(/([٠-٩]+)\s*(مجلدات|مجلدًا|مجلداً|أجزاء|جزءًا|جزءاً)/)){vol=+m[1].replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));s=s.replace(m[0],"")}
   extra=s.replace(/[()]/g,"").replace(/^[\s،,]+|[\s،,]+$/g,"").trim();
   if(vol==null){pages=String(pg).trim();extra=""}
-  pages=pages.replace(/([٠-٩])\s*ص/g,"$1").replace(/ص\s*([٠-٩])/g,"$1").trim();
+  pages=pages.replace(/(^|\s)(نحو|تقريبًا|تقريباً|تقريبا)(\s|$)/g," ").replace(/([٠-٩])\s*ص/g,"$1").replace(/ص\s*([٠-٩])/g,"$1").trim();
   return{vol,pages,extra}}
 function edPilot(b){const D=PILOT_ED[b.id];if(!D)return"";
   const eds=D.eds||[];
