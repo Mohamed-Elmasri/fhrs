@@ -50,12 +50,23 @@ const T=(v,src)=>src?`<span title="${E(src)}">${E(v)}</span>`:E(v);
 
 const ORD=["","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة","الثامنة","التاسعة","العاشرة","الحادية عشرة"];
 const noTxt=v=>{const m=String(v||"").match(/^ط\s?([0-9٠-٩]+)$/);if(!m)return v;const n=+m[1].replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));return ORD[n]||v};
+function splitPg(pg){let s=String(pg||"").trim(),pages="",vol=null,extra="";if(!s)return{vol,pages,extra};
+  const pm=s.match(/\(([^)]*\dص[^)]*|[^)]*[٠-٩]ص[^)]*)\)/);
+  if(pm){pages=pm[1];s=s.replace(pm[0],"")}
+  else{const parts=s.split(/،\s*/);const i=parts.findIndex(p=>/[٠-٩]\s*ص|ص\s*[٠-٩]/.test(p));if(i>=0){pages=parts[i];parts.splice(i,1);s=parts.join("، ")}}
+  let m=s.match(/(مجلد|جزء)\s+واحد/);if(m){vol=1;s=s.replace(m[0],"")}
+  else if((m=s.match(/مجلدان|جزآن|جزءان|مجلدين|جزأين/))&&s.indexOf(m[0])<3){vol=2;s=s.replace(m[0],"")}
+  else if(m=s.match(/([٠-٩]+)\s*(مجلدات|مجلدًا|مجلداً|أجزاء|جزءًا|جزءاً)/)){vol=+m[1].replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));s=s.replace(m[0],"")}
+  extra=s.replace(/[()]/g,"").replace(/^[\s،,]+|[\s،,]+$/g,"").trim();
+  if(vol==null){pages=String(pg).trim();extra=""}
+  pages=pages.replace(/([٠-٩])\s*ص/g,"$1").replace(/ص\s*([٠-٩])/g,"$1").trim();
+  return{vol,pages,extra}}
 function edPilot(b){const D=PILOT_ED[b.id];if(!D)return"";
   const eds=D.eds||[];
   if(!eds.length)return `<p class="hint pe-none">${E(D.none||"لم يوقف له على طبعة.")}</p>`;
   const lnk=e=>{const seen=new Set();return (e.links||[]).filter(([,,u])=>!seen.has(u)&&seen.add(u)).map(([k,t,u])=>`<a class="edl" href="${E(u)}" target="_blank" rel="noopener" title="${E(t)} — ${KIND_T[k]||""}" aria-label="${E(t)}">${IC[k]||IC.web}</a>`).join("")};
-  const C=[["المحقق",e=>e.ed?E(e.ed):`<span class="hint">لم يُسمَّ</span>`,e=>1],["الناشر",e=>E(e.pub)],["الطبعة",e=>E(noTxt(e.no))],["سنة الطبع",e=>T(e.yr,e.yrs)],["الصفحات",e=>e.pg?T(e.pg,e.pgs):""],["رقمية أو مطبوعة",e=>E(e.form)],["نسخ التحقيق",e=>E(e.mss)],["ملاحظات",e=>[e.desc,e.note].filter(Boolean).map(E).join("، "),null,"pe-d"],["الروابط",e=>lnk(e)?`<div>${lnk(e)}</div>`:"",null,"pe-l"]];
-  const cols=C.filter(c=>c[0]==="المحقق"||eds.some(e=>c[1](e)));
+  const C=[["المحقق",e=>e.ed?E(e.ed):`<span class="hint">لم يُسمَّ</span>`,e=>1],["الناشر",e=>E(e.pub)],["الطبعة",e=>E(noTxt(e.no))],["سنة الطبع",e=>T(e.yr,e.yrs)],["الأجزاء",e=>{const v=splitPg(e.pg);return v.vol?ar(v.vol)+(v.extra?` <small class="hint">(${E(v.extra)})</small>`:""):""},null,null,eds=>eds.some(e=>(splitPg(e.pg).vol||0)>1)],["الصفحات",e=>{const v=splitPg(e.pg);return v.pages?T(v.pages,e.pgs):""}],["رقمية أو مطبوعة",e=>E(e.form)],["نسخ التحقيق",e=>E(e.mss)],["ملاحظات",e=>[e.desc,e.note].filter(Boolean).map(E).join("، "),null,"pe-d"],["الروابط",e=>lnk(e)?`<div>${lnk(e)}</div>`:"",null,"pe-l"]];
+  const cols=C.filter(c=>c[0]==="المحقق"||(c[4]?c[4](eds):eds.some(e=>c[1](e))));
   const tr=(e,i)=>`<tr class="${i===0?"first":""}"><td><span class="pe-n num">${ar(i+1)}</span></td>${cols.map(c=>`<td${c[3]?` class="${c[3]}"`:""}>${c[1](e)}</td>`).join("")}</tr>`;
   return `<div class="pe-plain">
   <div class="pe-wrap"><table class="pe-t" data-table="off"><thead><tr><th>#</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${eds.map(tr).join("")}</tbody></table></div>
