@@ -68,7 +68,7 @@ window.mkEdSec=mkEdSec=function(b){if(!PILOT.has(b.id))return prevEd(b);
   return devBtn(b)+(DEV()?`<details class="pe-fold" open><summary>الدليل كاملاً (نسخة المطور)</summary>${prevEd(b)}</details>`:edPilot(b))};
 document.addEventListener("change",e=>{const c=e.target.closest("[data-pedev]");if(!c)return;localStorage.setItem("fhrs-dev",c.checked?"1":"0");const y=drawer.scrollTop;showBook(c.dataset.pedev);requestAnimationFrame(()=>drawer.scrollTop=y)});
 
-/* البطاقة: عنوان القسم «دليل الطبعات»، ونقل نصوص «طبعاته» إلى صفوف الجدول (ما لم يُعرف صفه يُحذف)، وإخفاء الأمثلة (تبقى في الفهارس وفي البيانات) */
+/* البطاقة: عنوان القسم «دليل الطبعات»، ونقل إحالات «طبعاته» إلى صفوف الجدول (الإحالة وحدها لأن الصف فيه المعلومة) (ما لم يُعرف صفه يُحذف)، وإخفاء الأمثلة (تبقى في الفهارس وفي البيانات) */
 const SRC_IN={"mustawib": {"طُبع منه أربعة مجلدات إل": 4, "طُبع منه أربعة أجزاء من ": 4}, "muharrar": {"مطبوع ومعه النكت والفوائ": 4}, "k89": {"مطبوع، وله طبعة بمقدمة ا": 1}, "k118": {"مطبوع مع المحرر، بمطبعة ": 2}, "iqna": {"طبع في المطبعة المصرية ب": 4}, "hawashi_tanqih": {"طبعت بتحقيق ودراسة يحيى ": 4}, "maunah": {"طُبع بإخراج عبد الملك بن": 2}, "ghaya": {"طبع في دمشق بمطبعة دار ا": 3}, "sharh_muntaha": {"طبع في المطبعة العامرة ا": 4, "طبع في مطبعة أنصار السنة": 5, "طُبع بتحقيق عبد الله الت": 2}, "kashshaf": {"طبعة مقبل الذكير سنة ١٣١": 9, "مصر، المطبعة العامرة الش": 9, "مصر، مطبعة أنصار السنة ا": 8, "الرياض، مكتبة النصر الحد": 5, "الرياض، مكتبة نزار مصطفى": 2, "بيروت، دار الكتب العلمية": 4, "طبعة وزارة العدل بالمملك": 1}, "akhsar": {"طُبع بالمطبعة الماجدية ب": 3, "طُبع بحاشية عبد القادر ب": 4, "طُبع بالمكتبة السلفية بم": 5}, "khalwati_muntaha": {"طُبعت سنة ١٤٣٣هـ بتحقيق ": 1}, "maqdisi_dalil": {"طُبع سنة ١٤٣٦هـ في ثلاثة": 1}, "maslak": {"طُبع سنة ١٤٣٤هـ في مجلدي": 1}, "rawd_nadi": {"طُبع في مجلد واحد بمصر ب": 4, "له طبعة في دار النوادر (": 1}, "kashf": {"طُبع بتحقيق عبد الرحمن ب": 2}, "k894": {"مطبوع من خط المؤلف (المد": 2}, "matalib": {"طبعه المكتب الإسلامي في ": 1}, "minha": {"طُبع بهامش «مطالب أولي ا": 2, "طُبع في حاشية مطالب أولي": 2, "طُبع مع مطالب أولي النهى": 2}, "humaid_sharh": {"طُبع سنة ١٤٣٣هـ (دار غرا": 1}, "labadi_nayl": {"الحاشية على شرح التغلبي:": 1}, "k42": {"طُبع مع «البدرانية» سنة ": 2}, "khuqir_mukh": {"طُبع عام ١٣٤٩ هـ بالمطبع": 3}, "anqari_rawd": {"طُبع مع الروض المربع في ": 2}, "qasim_rawd": {"طُبع مع الروض المربع في ": 1}, "mumti": {"طُبع منه سبعة مجلدات من ": 2}, "bassam_umda": {"طُبع في أربعة أجزاء في م": 2}, "umdat": {"طبع بتحقيق أحمد بن صالح ": 3}};
 const prevSec=showBookSec;
 showBookSec=function(b,au,base,k,sib){if(!PILOT.has(b.id)||DEV())return prevSec(b,au,base,k,sib);
@@ -77,7 +77,7 @@ showBookSec=function(b,au,base,k,sib){if(!PILOT.has(b.id)||DEV())return prevSec(
   {const ht=document.getElementById("bx-tab"),he=document.getElementById("bx-ed");if(ht){const lis=[];let n=ht.nextElementSibling;while(n&&n.tagName!=="H4"){lis.push(...n.querySelectorAll("li"));const x=n;n=n.nextElementSibling;x.remove()}ht.remove();document.querySelectorAll('[data-jump="bx-tab"]').forEach(x=>x.remove());
     const tb=he&&he.parentElement.querySelector("table.pe-t"),map=SRC_IN[b.id]||{};if(tb)lis.forEach(li=>{const r=map[li.textContent.replace(/\s+/g," ").trim().slice(0,24)];if(!r)return;const tr=tb.tBodies[0].rows[r-1];if(!tr)return;
       const ths=[...tb.tHead.rows[0].cells];let ci=ths.findIndex(t=>t.textContent==="ملاحظات");if(ci<0){const li2=ths.findIndex(t=>t.textContent==="الروابط");ci=li2<0?ths.length:li2;const th=document.createElement("th");th.textContent="ملاحظات";tb.tHead.rows[0].insertBefore(th,ths[ci]||null);[...tb.tBodies[0].rows].forEach(row=>{const td=document.createElement("td");td.className="pe-d";row.insertBefore(td,row.cells[ci]||null)})}
-      const d=document.createElement("div");d.className="pe-src";d.innerHTML=li.innerHTML;tr.cells[ci].appendChild(d)})}}
+      const rf=[...li.querySelectorAll("small.ref")].pop();if(!rf)return;const c=tr.cells[ci];if(c.textContent.includes(rf.textContent))return;c.appendChild(document.createTextNode(" "));c.appendChild(rf)})}}
   const h=document.getElementById("bx-ed");if(h){const t=[...h.childNodes].find(n=>n.nodeType===3);if(t){t.textContent="الطبعات ";document.querySelectorAll('[data-jump="bx-ed"]').forEach(x=>x.textContent="الطبعات");const n=(PILOT_ED[b.id]?.eds||[]).length;if(n&&!h.querySelector(".h4c")){const sp=document.createElement("span");sp.className="num h4c";sp.textContent=ar(n);t.after(sp)}}}};
 
 /* طباعة البطاقة: الدليل غير محدد إلا باختياره */
@@ -86,7 +86,7 @@ openCardPrint=function(){prevPrint();if(!CUR||!PILOT.has(CUR.id))return;
   document.querySelectorAll("#cpm-secs label").forEach(l=>{if(/^\s*(دليل )?الطبعات/.test(l.textContent)){const i=l.querySelector("input");if(i){i.checked=false;i.dispatchEvent(new Event("change",{bubbles:true}))}}})};
 
 const css=document.createElement("style");css.textContent=`
-.pe-src{font-size:.92em;color:var(--muted);margin-top:4px}.pe-src:first-child{margin-top:0}
+
 .pe-fold{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:6px 0 12px}
 .pe-fold>.pe-h,.pe-fold>summary{padding:10px 14px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px;flex-wrap:wrap;list-style:none}
 .pe-fold>.pe-h{border-bottom:1px solid var(--line)}.pe-fold>summary{cursor:pointer}
