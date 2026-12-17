@@ -68,12 +68,12 @@ window.mkEdSec=mkEdSec=function(b){if(!PILOT.has(b.id))return prevEd(b);
   return devBtn(b)+(DEV()?`<details class="pe-fold" open><summary>الدليل كاملاً (نسخة المطور)</summary>${prevEd(b)}</details>`:edPilot(b))};
 document.addEventListener("change",e=>{const c=e.target.closest("[data-pedev]");if(!c)return;localStorage.setItem("fhrs-dev",c.checked?"1":"0");const y=drawer.scrollTop;showBook(c.dataset.pedev);requestAnimationFrame(()=>drawer.scrollTop=y)});
 
-/* البطاقة: عنوان القسم «دليل الطبعات»، وإخفاء «طبعاته» حين يوجد الجدول، وإخفاء الأمثلة (تبقى في الفهارس وفي البيانات) */
+/* البطاقة: عنوان القسم «دليل الطبعات»، ونقل «طبعاته» تحت الجدول حين يوجد، وإخفاء الأمثلة (تبقى في الفهارس وفي البيانات) */
 const prevSec=showBookSec;
 showBookSec=function(b,au,base,k,sib){if(!PILOT.has(b.id)||DEV())return prevSec(b,au,base,k,sib);
   const ex=EXB[b.id];delete EXB[b.id];
   try{prevSec(b,au,base,k,sib)}finally{if(ex)EXB[b.id]=ex}
-  if((PILOT_ED[b.id]?.eds||[]).length){const ht=document.getElementById("bx-tab");if(ht){let n=ht.nextElementSibling;while(n&&n.tagName!=="H4"){const x=n;n=n.nextElementSibling;x.remove()}ht.remove();document.querySelectorAll('[data-jump="bx-tab"]').forEach(x=>x.remove())}}
+  if((PILOT_ED[b.id]?.eds||[]).length){const ht=document.getElementById("bx-tab"),he=document.getElementById("bx-ed");if(ht&&he){const mv=[];let n=ht.nextElementSibling;while(n&&n.tagName!=="H4"){mv.push(n);n=n.nextElementSibling}let end=he;while(end.nextElementSibling&&end.nextElementSibling.tagName!=="H4")end=end.nextElementSibling;const box=document.createElement("div");box.className="pe-notes";box.innerHTML='<h5>ما ذكرته المصادر عن طبعاته</h5>';mv.forEach(x=>box.appendChild(x));end.after(box);ht.remove();document.querySelectorAll('[data-jump="bx-tab"]').forEach(x=>x.remove())}}
   const h=document.getElementById("bx-ed");if(h){const t=[...h.childNodes].find(n=>n.nodeType===3);if(t){t.textContent="دليل الطبعات ";const n=(PILOT_ED[b.id]?.eds||[]).length;if(n&&!h.querySelector(".h4c")){const sp=document.createElement("span");sp.className="num h4c";sp.textContent=ar(n);t.after(sp)}}}};
 
 /* طباعة البطاقة: الدليل غير محدد إلا باختياره */
@@ -82,6 +82,7 @@ openCardPrint=function(){prevPrint();if(!CUR||!PILOT.has(CUR.id))return;
   document.querySelectorAll("#cpm-secs label").forEach(l=>{if(/^\s*دليل الطبعات/.test(l.textContent)){const i=l.querySelector("input");if(i){i.checked=false;i.dispatchEvent(new Event("change",{bubbles:true}))}}})};
 
 const css=document.createElement("style");css.textContent=`
+.pe-notes{margin:10px 0 4px}.pe-notes>h5{margin:0 0 4px;font-size:.95em;color:var(--muted)}.pe-notes .ql{margin-top:0}
 .pe-fold{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:6px 0 12px}
 .pe-fold>.pe-h,.pe-fold>summary{padding:10px 14px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px;flex-wrap:wrap;list-style:none}
 .pe-fold>.pe-h{border-bottom:1px solid var(--line)}.pe-fold>summary{cursor:pointer}
