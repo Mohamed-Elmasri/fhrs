@@ -1120,6 +1120,7 @@ const SVG_PRINT='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" str
 function secEls(h){const out=[h];let n=h.nextElementSibling;while(n&&n.tagName!=="H4"){out.push(n);n=n.nextElementSibling}return out}
 document.addEventListener("click",e=>{const b=e.target.closest(".h4b");if(!b||!drawer.contains(b))return;e.preventDefault();e.stopPropagation();const h=b.closest("h4");
   if(b.dataset.h4==="copy"){const t=drawer.querySelector(":scope > h2");copyEls([...(t?[t]:[]),...secEls(h)]);return}
+  if(b.dataset.h4==="link"){lkCopySec(h);return}
   CPS=cpCollect();const idx=CPS.secs.findIndex(x=>x.nodes[0]===h);if(idx<0)return;
   b.disabled=true;cpMake([idx],false,v=>{if(v)say(v)},CPS.secs[idx].t).finally(()=>{b.disabled=false})},true);
 
@@ -2072,3 +2073,40 @@ function pfDecor(){const m=pfv("pf-m"),cust=m==="c";
 /* أقسام البطاقات: مربع العنوان يختار القسم كله */
 pm.addEventListener("change",e=>{const c=e.target.closest("[data-secall]");if(!c)return;const box=$(c.dataset.secall);box.querySelectorAll("input").forEach(i=>{i.checked=c.checked;i.indeterminate=false});if(PF_SYNC)PF_SYNC();pmSum()},true);
 function pfSecSync(){pm.querySelectorAll("[data-secall]").forEach(c=>{const a=[...$(c.dataset.secall).querySelectorAll("input")].filter(i=>i.id!=="pf-gE"),n=a.filter(i=>i.checked).length;c.checked=n===a.length;c.indeterminate=n>0&&n<a.length})}
+
+/* ===== روابط العلماء والكتب وأقسامها (٢٠٢٦-١٢-٢٠) =====
+   البطاقة المفتوحة تظهر في عنوان المتصفح: ‎#s/<العالم>‎ أو ‎#b/<الكتاب>‎، والقسم بعدها: ‎#s/ahmad/fam‎.
+   زر الرابط في شريط البطاقة ينسخ رابطها، وزر الرابط بجانب عنوان القسم ينسخ رابط القسم. */
+const lkHash=(k,id,sec)=>"#"+k+"/"+encodeURIComponent(id)+(sec?"/"+encodeURIComponent(sec):"");
+const lkUrl=h=>location.href.split("#")[0]+h;
+function lkSet(h){try{if(location.hash!==h)history.replaceState(null,"",h)}catch(e){}}
+function lkView(){const t=tabs.find(b=>b.getAttribute("aria-selected")==="true");return t?t.dataset.v:"books"}
+const lkSecKey=h=>(h.id||"").replace(/^[sb]x-/,"");
+function lkCopy(h,msg){const u=lkUrl(h);const done=()=>say(msg);
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(done).catch(fb);else fb();
+  function fb(){const ta=document.createElement("textarea");ta.value=u;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){say("تعذّر النسخ")}ta.remove()}}
+function lkCopySec(h){if(!CUR)return;const k=lkSecKey(h);const hh=lkHash(CUR.k,CUR.id,k);lkSet(hh);lkCopy(hh,"نُسخ رابط القسم")}
+const lkOpenDrawer=openDrawer;
+openDrawer=function(html,entry){
+  lkOpenDrawer(html,entry);
+  if(!entry)return;
+  const pre=entry.k==="b"?"bx-":"sx-";
+  drawer.querySelectorAll(":scope > h4").forEach((h,i)=>{if(!h.id)h.id=pre+"q"+(i+1);h.style.scrollMarginTop="64px";
+    const a=h.querySelector(".h4act");if(a)a.insertAdjacentHTML("afterbegin",`<button type="button" class="h4b" data-h4="link" title="نسخ رابط القسم" aria-label="نسخ رابط القسم">${SVG_LINK}</button>`)});
+  const cp=document.getElementById("dcopy");
+  if(cp){cp.insertAdjacentHTML("beforebegin",`<button class="close icbtn" id="dlink" type="button" title="نسخ رابط البطاقة" aria-label="نسخ رابط البطاقة">${SVG_LINK}</button>`);
+    document.getElementById("dlink").onclick=()=>{const h=lkHash(CUR.k,CUR.id);lkSet(h);lkCopy(h,"نُسخ رابط البطاقة")}}
+  lkSet(lkHash(entry.k,entry.id));
+};
+const lkCloseDrawer=closeDrawer;
+closeDrawer=function(){lkCloseDrawer();lkSet("#"+lkView())};
+function lkGo(){
+  const m=(location.hash||"").match(/^#([sb])\/([^/]+)(?:\/([^/]+))?$/);if(!m)return false;
+  const k=m[1],id=decodeURIComponent(m[2]),sec=m[3]?decodeURIComponent(m[3]):"";
+  if(k==="s"?!SM[id]:!BM[id])return false;
+  if(!(CUR&&CUR.k===k&&CUR.id===id&&!drawer.hidden)){k==="b"?showBook(id):showSch(id)}
+  if(sec){const h=document.getElementById((k==="b"?"bx-":"sx-")+sec);if(h){h.scrollIntoView({block:"start"});lkSet(lkHash(k,id,sec))}}
+  return true}
+window.addEventListener("hashchange",()=>{try{lkGo()}catch(e){console.error(e)}});
+window.addEventListener("load",()=>{try{lkGo()}catch(e){console.error(e)}});
+
