@@ -601,7 +601,7 @@ function bioXHtml(id,w){
   h+=sec("mem","الكتب التي حفظها",x.mem,m=>`<li><b>${A(m.book)}</b>${m.when?` — ${A(m.when)}`:""}${srcRef(m.src)}</li>`);
   h+=sec("sd","الكتب التي درسها وشيوخه فيها",x.sd,s=>`<li><b>${A(s.book)}</b>${(s.teachers||[]).length?`<div class="sub">${s.teachers.map(t=>`${who(t)}${t.how?` <span class="sub-i">(${A(t.how)})</span>`:""}`).join("، ")}</div>`:""}${s.note?`<div class="sub">${A(s.note)}</div>`:""}${srcRef(s.src)}</li>`);
   h+=sec("tg","الكتب التي درّسها",b.tg,t=>`<li><b>${A(t.b)}</b>${t.w?` — ${A(t.w)}`:""}${srcRef(t.s)}</li>`);
-  h+=sec("po","المناصب والوظائف",b.po,p=>`<li>${A(p.t)}${srcRef(p.s)}</li>`);
+  h+=sec("po","المناصب والوظائف",b.po,p=>p.q?qli(p):`<li>${A(p.t)}${srcRef(p.s)}</li>`,b.po&&b.po.some(p=>p.q)?"ql":"");
   h+=sec("jr","رحلاته",x.jr,j=>`<li><b>${A(j.to)}</b>${j.when?` — ${A(j.when)}`:""}${j.purpose?` — ${A(j.purpose)}`:""}${j.with?` <span class="sub-i">(مع ${A(j.with)})</span>`:""}${srcRef(j.src)}</li>`);
   if(x.mi&&x.mi.length){const g={};x.mi.forEach(m=>(g[m.topic||"أخرى"]=g[m.topic||"أخرى"]||[]).push(m));
     secs.push(["mi","جوانب متنوعة"]);
@@ -2078,7 +2078,8 @@ function pfSecSync(){pm.querySelectorAll("[data-secall]").forEach(c=>{const a=[.
    البطاقة المفتوحة تظهر في عنوان المتصفح: ‎#s/<العالم>‎ أو ‎#b/<الكتاب>‎، والقسم بعدها: ‎#s/ahmad/fam‎.
    زر الرابط في شريط البطاقة ينسخ رابطها، وزر الرابط بجانب عنوان القسم ينسخ رابط القسم. */
 const lkHash=(k,id,sec)=>"#"+k+"/"+encodeURIComponent(id)+(sec?"/"+encodeURIComponent(sec):"");
-const lkUrl=h=>location.href.split("#")[0]+h;
+/* داخل نسخة المشاركة (إطار claude.ai) يُنسخ رابط الموقع نفسه */
+const lkUrl=h=>(/(^|\.)mdarej\.com$|^localhost$|^127\./.test(location.hostname)?location.href.split("#")[0]:"https://fhrs.mdarej.com/")+h;
 function lkSet(h){try{if(location.hash!==h)history.replaceState(null,"",h)}catch(e){}}
 function lkView(){const t=tabs.find(b=>b.getAttribute("aria-selected")==="true");return t?t.dataset.v:"books"}
 const lkSecKey=h=>(h.id||"").replace(/^[sb]x-/,"");
