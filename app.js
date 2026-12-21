@@ -2084,7 +2084,7 @@ function pfSecSync(){pm.querySelectorAll("[data-secall]").forEach(c=>{const a=[.
    زر الرابط في شريط البطاقة ينسخ رابطها، وزر الرابط بجانب عنوان القسم ينسخ رابط القسم. */
 const lkHash=(k,id,sec)=>"#"+k+"/"+encodeURIComponent(id)+(sec?"/"+encodeURIComponent(sec):"");
 /* داخل نسخة المشاركة (إطار claude.ai) يُنسخ رابط الموقع نفسه */
-const lkUrl=h=>(/(^|\.)mdarej\.com$|^localhost$|^127\./.test(location.hostname)?location.href.split("#")[0]:"https://fhrs.mdarej.com/")+h;
+const lkUrl=h=>(/(^|\.)mdarej\.com$|^localhost$|^127\./.test(location.hostname)?location.origin+location.pathname:"https://fhrs.mdarej.com/")+"?"+h.slice(1);
 function lkSet(h){try{if(location.hash!==h)history.replaceState(null,"",h)}catch(e){}}
 function lkView(){const t=tabs.find(b=>b.getAttribute("aria-selected")==="true");return t?t.dataset.v:"books"}
 const lkSecKey=h=>(h.id||"").replace(/^[sb]x-/,"");
@@ -2107,7 +2107,12 @@ openDrawer=function(html,entry){
 const lkCloseDrawer=closeDrawer;
 closeDrawer=function(){lkCloseDrawer();lkSet("#"+lkView())};
 function lkGo(){
-  const m=(location.hash||"").match(/^#([sb])\/([^/]+)(?:\/([^/]+))?$/);if(!m)return false;
+  let hs="";try{hs=decodeURIComponent(location.hash||"")}catch(e){hs=location.hash||""}
+  let m=hs.match(/^#([sb])\/([^/]+)(?:\/([^/]+))?$/);
+  /* رابط بصيغة ?s/… (لا يضيع حين يفتحه برنامج آخر في المتصفح) */
+  if(!m){let q="";try{q=decodeURIComponent(location.search||"")}catch(e){}const n=q.match(/^\?([sb])[\/=]([^/&]+)(?:\/([^&]+))?/);
+    if(n){m=n;try{history.replaceState(null,"",location.pathname+"#"+n[1]+"/"+n[2]+(n[3]?"/"+n[3]:""))}catch(e){}}}
+  if(!m)return false;
   const k=m[1],id=decodeURIComponent(m[2]),sec=m[3]?decodeURIComponent(m[3]):"";
   if(k==="s"?!SM[id]:!BM[id])return false;
   if(!(CUR&&CUR.k===k&&CUR.id===id&&!drawer.hidden)){k==="b"?showBook(id):showSch(id)}
