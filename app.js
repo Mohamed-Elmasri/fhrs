@@ -679,7 +679,12 @@ const deathAgree=s=>s.d&&deathYears(s).every(([,y])=>y===s.d);
 const deathRefs=s=>{if(s.dref)return [s.dref];const r=[];const src=s.dsrc||"المدخل";const p=sPos(s,src==="مدارج"?"__":src);r.push(src==="مدارج"?"مدارج":`${src} ${p[0]||""}`.trim());
   deathYears(s).forEach(([k,y])=>{if(k!=="dsrc"&&y===s.d){const q=sPos(s,k);r.push(`${k} ${q[0]||""}`.trim())}});return r};
 const deathCell=s=>{if(!s.d)return approxD(s)?approxD(s)+(s.dref?srcRef(s.dref):" (تقريبي)"):"غير محددة";
-  return `${ar(s.d)}هـ${srcRef(deathRefs(s).join("، "))}`};
+  return `${dqual(s)}${srcRef(deathRefs(s).join("، "))}`};
+/* صيغة المصدر مع السنة: «نحو/بعد/كان حياً…» أو قولان؛ وما سواه من ملاحظات داخلية لا يظهر */
+function dqual(s){const y=`${ar(s.d)}هـ`,n=(s.dnote||"").trim().replace(/\d+/g,ar);if(!n)return y;
+  if(/^تقريب[اًا]*$/.test(n))return y+" تقريباً";
+  if(n.startsWith(ar(s.d))||/^(نحو|بعد|قبل|كان حي|في حدود|في عشر|بضع|لعله|سنة)/.test(n))return n;
+  return y}
 const deathDiff=s=>{if(s.nodf||!SHOW_DDIFF)return "";if(!s.d||deathAgree(s))return s.vf&&s.vf.n&&!deathAgree(s)?`<dt>تنبيه</dt><dd>${esc(s.vf.n.replace(/\d+/g,ar))}</dd>`:"";
   const rows=deathYears(s).filter(([k,y])=>k!=="dsrc"&&y!==s.d).map(([k,y])=>`في «${SRCN[k]}» ${ar(y)}هـ`);
   const raw=[s.vf&&s.vf.s&&!yNum(s.vf.s)?`السحب الوابلة: ${s.vf.s}`:""].filter(Boolean);
