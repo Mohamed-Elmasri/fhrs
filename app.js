@@ -683,7 +683,7 @@ const deathCell=s=>{if(!s.d)return approxD(s)?approxD(s)+(s.dref?srcRef(s.dref):
 /* صيغة المصدر مع السنة: «نحو/بعد/كان حياً…» أو قولان؛ وما سواه من ملاحظات داخلية لا يظهر */
 function dqual(s){const y=`${ar(s.d)}هـ`,n=(s.dnote||"").trim().replace(/\d+/g,ar);if(!n)return y;
   if(/^تقريب[اًا]*$/.test(n))return y+" تقريباً";
-  if(n.startsWith(ar(s.d))||/^(نحو|بعد|قبل|كان حي|في حدود|في عشر|بضع|لعله|بقي)/.test(n))return n.split(/؛|، ورد| \(حاشية/)[0].trim();
+  if(n.startsWith(ar(s.d))||/^(نحو|بعد|قبل|كان حي|في حدود|في عشر|بضع|لعل|بقي|ما بين|قريب)/.test(n))return n.split(/؛|، ورد| \(حاشية/)[0].trim();
   return y}
 const deathDiff=s=>{if(s.nodf||!SHOW_DDIFF)return "";if(!s.d||deathAgree(s))return s.vf&&s.vf.n&&!deathAgree(s)?`<dt>تنبيه</dt><dd>${esc(s.vf.n.replace(/\d+/g,ar))}</dd>`:"";
   const rows=deathYears(s).filter(([k,y])=>k!=="dsrc"&&y!==s.d).map(([k,y])=>`في «${SRCN[k]}» ${ar(y)}هـ`);
