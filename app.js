@@ -679,7 +679,12 @@ const deathAgree=s=>s.d&&deathYears(s).every(([,y])=>y===s.d);
 const deathRefs=s=>{if(s.dref)return [s.dref];const r=[];const src=s.dsrc||"المدخل";const p=sPos(s,src==="مدارج"?"__":src);r.push(src==="مدارج"?"مدارج":`${src} ${p[0]||""}`.trim());
   deathYears(s).forEach(([k,y])=>{if(k!=="dsrc"&&y===s.d){const q=sPos(s,k);r.push(`${k} ${q[0]||""}`.trim())}});return r};
 const deathCell=s=>{if(!s.d)return approxD(s)?approxD(s)+(s.dref?srcRef(s.dref):" (تقريبي)"):"غير محددة";
-  return `${ar(s.d)}هـ${srcRef(deathRefs(s).join("، "))}`};
+  return `${dqual(s)}${srcRef(deathRefs(s).join("، "))}`};
+/* صيغة المصدر مع السنة: «نحو/بعد/كان حياً…» أو قولان؛ وما سواه من ملاحظات داخلية لا يظهر */
+function dqual(s){const y=`${ar(s.d)}هـ`,n=(s.dnote||"").trim().replace(/\d+/g,ar);if(!n)return y;
+  if(/^تقريب[اًا]*$/.test(n))return y+" تقريباً";
+  if(n.startsWith(ar(s.d))||/^(نحو|بعد|قبل|كان حي|في حدود|في عشر|بضع|لعله|بقي)/.test(n))return n.split(/؛|، ورد| \(حاشية/)[0].trim();
+  return y}
 const deathDiff=s=>{if(s.nodf||!SHOW_DDIFF)return "";if(!s.d||deathAgree(s))return s.vf&&s.vf.n&&!deathAgree(s)?`<dt>تنبيه</dt><dd>${esc(s.vf.n.replace(/\d+/g,ar))}</dd>`:"";
   const rows=deathYears(s).filter(([k,y])=>k!=="dsrc"&&y!==s.d).map(([k,y])=>`في «${SRCN[k]}» ${ar(y)}هـ`);
   const raw=[s.vf&&s.vf.s&&!yNum(s.vf.s)?`السحب الوابلة: ${s.vf.s}`:""].filter(Boolean);
@@ -2079,7 +2084,7 @@ function pfSecSync(){pm.querySelectorAll("[data-secall]").forEach(c=>{const a=[.
    زر الرابط في شريط البطاقة ينسخ رابطها، وزر الرابط بجانب عنوان القسم ينسخ رابط القسم. */
 const lkHash=(k,id,sec)=>"#"+k+"/"+encodeURIComponent(id)+(sec?"/"+encodeURIComponent(sec):"");
 /* داخل نسخة المشاركة (إطار claude.ai) يُنسخ رابط الموقع نفسه */
-const lkUrl=h=>(/(^|\.)mdarej\.com$|^localhost$|^127\./.test(location.hostname)?location.href.split("#")[0]:"https://fhrs.mdarej.com/")+h;
+const lkUrl=h=>(/(^|\.)mdarej\.com$|^localhost$|^127\./.test(location.hostname)?location.origin+location.pathname:"https://fhrs.mdarej.com/")+"?"+h.slice(1);
 function lkSet(h){try{if(location.hash!==h)history.replaceState(null,"",h)}catch(e){}}
 function lkView(){const t=tabs.find(b=>b.getAttribute("aria-selected")==="true");return t?t.dataset.v:"books"}
 const lkSecKey=h=>(h.id||"").replace(/^[sb]x-/,"");
@@ -2102,7 +2107,12 @@ openDrawer=function(html,entry){
 const lkCloseDrawer=closeDrawer;
 closeDrawer=function(){lkCloseDrawer();lkSet("#"+lkView())};
 function lkGo(){
-  const m=(location.hash||"").match(/^#([sb])\/([^/]+)(?:\/([^/]+))?$/);if(!m)return false;
+  let hs="";try{hs=decodeURIComponent(location.hash||"")}catch(e){hs=location.hash||""}
+  let m=hs.match(/^#([sb])\/([^/]+)(?:\/([^/]+))?$/);
+  /* رابط بصيغة ?s/… (لا يضيع حين يفتحه برنامج آخر في المتصفح) */
+  if(!m){let q="";try{q=decodeURIComponent(location.search||"")}catch(e){}const n=q.match(/^\?([sb])[\/=]([^/&]+)(?:\/([^&]+))?/);
+    if(n){m=n;try{history.replaceState(null,"",location.pathname+"#"+n[1]+"/"+n[2]+(n[3]?"/"+n[3]:""))}catch(e){}}}
+  if(!m)return false;
   const k=m[1],id=decodeURIComponent(m[2]),sec=m[3]?decodeURIComponent(m[3]):"";
   if(k==="s"?!SM[id]:!BM[id])return false;
   if(!(CUR&&CUR.k===k&&CUR.id===id&&!drawer.hidden)){k==="b"?showBook(id):showSch(id)}
