@@ -29,7 +29,7 @@ Require valid-user'
   { cat tools/staging/htaccess; echo; echo "$PPD"; } > "${DEPLOYPATH}.htaccess.new"
   mv "${DEPLOYPATH}.htaccess.new" "${DEPLOYPATH}.htaccess"
   printf 'User-agent: *\nDisallow: /\n' > "${DEPLOYPATH}robots.txt"
-  cp tools/staging/staging.js tools/staging/notes.php "$DEPLOYPATH"
+  cp tools/staging/staging.js tools/staging/notes.php tools/staging/books_pilot.js "$DEPLOYPATH"
   # أيقونات الموقع وصورة المشاركة موجودة في جذر الموقع فقط
   for f in "$SITE"favicon* "$SITE"apple-touch-icon.png "$SITE"og.jpg; do
     [ -f "$f" ] && cp "$f" "$DEPLOYPATH"
@@ -38,6 +38,7 @@ Require valid-user'
   V=$(md5sum tools/staging/staging.js | cut -c1-8)
   sed -i '0,/<meta charset="utf-8">/s//<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">\n<script>window.FHRS_STAGING=true<\/script>/' "${DEPLOYPATH}index.html"
   printf '<script src="staging.js?v=%s"></script>\n' "$V" >> "${DEPLOYPATH}index.html"
+  printf '<script src="books_pilot.js?v=%s"></script>\n' "$(md5sum tools/staging/books_pilot.js | cut -c1-8)" >> "${DEPLOYPATH}index.html"
 else
   cp .htaccess "$DEPLOYPATH"
 fi
