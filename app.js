@@ -2164,3 +2164,55 @@ function fbOpen(){if(!CUR)return;if(!/(^|\.)mdarej\.com$|^localhost$|^127\./.tes
     try{const r=await fetch("feedback.php",{method:"POST",body});const j=await r.json().catch(()=>({}));
       if(r.ok&&j.ok){msg.textContent="وصلت الملاحظة، جزاك الله خيراً.";setTimeout(close,1600)}else{msg.textContent=j.err||"تعذّر الإرسال، أعد المحاولة بعد قليل.";b.disabled=false}}
     catch(x){msg.textContent="تعذّر الإرسال؛ تأكد من الاتصال بالإنترنت.";b.disabled=false}}}
+
+/* ===== قائمة جانبية بجوار البطاقة على الشاشة العريضة (٢٠٢٦-١٢-٢٣) ===== */
+(function(){
+  const MQ=matchMedia("(min-width:1000px)");
+  const side=document.createElement("aside");side.id="dside";side.hidden=true;side.dir="rtl";side.lang="ar";
+  side.innerHTML=`<div class="dsh"><div class="dseg" role="group" aria-label="القائمة"><button type="button" data-k="b">الكتب</button><button type="button" data-k="s">العلماء</button></div><input type="search" id="dsq" aria-label="بحث في القائمة"></div><div class="dsl" id="dsl"></div>`;
+  document.body.appendChild(side);
+  const q=side.querySelector("#dsq"),L=side.querySelector("#dsl");
+  let K=null,ROWS=[],N=0;const STEP=150;
+  const SB=sortBooks(B.slice()),SS=DATA.S.slice().sort((a,b)=>sortKey(a)-sortKey(b));
+  const keyB=b=>norm(b.t+" "+(SM[b.a]?.name||"")),keyS=s=>norm(s.name);
+  const IB=new Map(),IS=new Map();
+  function filter(){
+    const toks=norm(q.value).trim().split(/\s+/).filter(Boolean);
+    const src=K==="b"?SB:SS,idx=K==="b"?IB:IS,kf=K==="b"?keyB:keyS;
+    ROWS=toks.length?src.filter(x=>{let k=idx.get(x.id);if(k==null){k=kf(x);idx.set(x.id,k)}return toks.every(t=>k.includes(t))}):src;
+    N=0;L.innerHTML="";more();
+  }
+  function row(x){
+    const on=CUR&&CUR.k===K&&CUR.id===x.id?" on":"";
+    if(K==="b"){const au=SM[x.a];return `<button type="button" class="dsr${on}" data-id="${x.id}"><span class="t">${esc(x.t)}</span><span class="m">${esc(au?.name||"")}${dT(au)}</span></button>`}
+    return `<button type="button" class="dsr${on}" data-id="${x.id}"><span class="t">${esc(x.name)}${dT(x)}</span></button>`;
+  }
+  function more(){
+    if(N>=ROWS.length){if(!ROWS.length)L.innerHTML=`<p class="hint" style="padding:12px">لا نتائج.</p>`;return}
+    L.insertAdjacentHTML("beforeend",ROWS.slice(N,N+STEP).map(row).join(""));N+=STEP;
+  }
+  function setK(k,keep){
+    if(K!==k){K=k;q.placeholder=k==="b"?"ابحث باسم الكتاب أو المؤلف…":"ابحث باسم العالم…";if(!keep)q.value="";filter()}
+    side.querySelectorAll(".dseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===K));
+  }
+  function mark(){
+    L.querySelectorAll(".dsr.on").forEach(b=>b.classList.remove("on"));
+    if(!CUR||CUR.k!==K)return;
+    let el=L.querySelector(`.dsr[data-id="${CUR.id}"]`);
+    if(!el){const i=ROWS.findIndex(x=>x.id===CUR.id);if(i<0)return;while(N<=i)more();el=L.querySelector(`.dsr[data-id="${CUR.id}"]`)}
+    if(el){el.classList.add("on");const r=el.getBoundingClientRect(),p=L.getBoundingClientRect();if(r.top<p.top||r.bottom>p.bottom)el.scrollIntoView({block:"center"})}
+  }
+  function sync(){
+    const on=MQ.matches&&!drawer.hidden&&!!CUR;
+    document.body.classList.toggle("dsplit",on);side.hidden=!on;
+    if(on){setK(CUR.k==="b"?"b":"s");mark()}
+  }
+  side.querySelector(".dseg").onclick=e=>{const b=e.target.closest("button");if(b){setK(b.dataset.k);mark();q.focus()}};
+  q.addEventListener("input",()=>{filter();mark()});
+  L.addEventListener("scroll",()=>{if(L.scrollTop+L.clientHeight>L.scrollHeight-400)more()});
+  L.onclick=e=>{const b=e.target.closest(".dsr");if(!b)return;K==="b"?showBook(b.dataset.id):showSch(b.dataset.id)};
+  const od=openDrawer,cd=closeDrawer;
+  openDrawer=function(){const r=od.apply(this,arguments);sync();return r};
+  closeDrawer=function(){const r=cd.apply(this,arguments);sync();return r};
+  MQ.addEventListener("change",sync);
+})();
