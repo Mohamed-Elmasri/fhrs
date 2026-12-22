@@ -473,6 +473,8 @@ aside.drawer .dbar{margin-inline:calc(-1*max(0px,(100vw - 960px)/2));padding-inl
 aside.drawer h2{font-size:34px}
 .scrim{backdrop-filter:none!important}
 @media (prefers-reduced-motion:no-preference){aside.drawer{animation:fadein .15s ease-out!important}}
+.fbdlg{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:12px}.fbin{background:var(--bg,#fff);color:inherit;border-radius:14px;padding:16px 18px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}.fbin h3{margin:0;font-size:1.05em}.fbin textarea,.fbin input{font:inherit;padding:8px 10px;border:1px solid #c9c9c9;border-radius:8px;width:100%;box-sizing:border-box;background:transparent;color:inherit}.fbhp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.fbact{display:flex;gap:8px}.fbact button{font:inherit;padding:7px 18px;border-radius:8px;border:1px solid #c9c9c9;background:transparent;color:inherit;cursor:pointer}.fbact .fbsend{background:#2f7d6b;border-color:#2f7d6b;color:#fff}
+.hlx{animation:hlx 4s ease-out;border-radius:6px}@keyframes hlx{0%,60%{background:color-mix(in srgb,#e8b23a 45%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,#e8b23a 45%,transparent)}100%{background:transparent;box-shadow:none}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 /* رأس بسطر واحد ثابت (٢٠٢٦-١٠-٢٢) */
 header.top{position:sticky!important;top:env(safe-area-inset-top,0px);z-index:15;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:10px 16px!important;padding:8px 16px!important}
@@ -997,7 +999,7 @@ li.m2ph{list-style:none;margin-inline-start:-1em;background:var(--sunk,transpare
 
 <div class="wrap" dir="rtl" lang="ar">
   <header class="top">
-    <h1>موسوعة الحنابلة<small>قاعدة موحّدة لكتب الحنابلة وعلمائهم، من «مدارج تفقه الحنبلي» للقعيمي و«المدخل المفصل» لبكر أبو زيد؛ وسنوات الوفاة من «المدخل المفصل»</small></h1>
+    <h1>موسوعة الحنابلة<small>قاعدة موحّدة لكتب الحنابلة وعلمائهم، من «مدارج تفقه الحنبلي» للقعيمي و«المدخل المفصل» لبكر أبو زيد</small></h1>
     <nav class="tabs" role="tablist">
     <button role="tab" id="tab-books" aria-selected="true" data-v="books">الكتب</button>
     <button role="tab" id="tab-tree" aria-selected="false" data-v="tree">شجرة المتون</button>
@@ -1238,7 +1240,7 @@ li.m2ph{list-style:none;margin-inline-start:-1em;background:var(--sunk,transpare
 <script src="map.js?v=a7d2377d"></script>
 <script src="himg.js?v=688ec77b"></script>
 <script src="pilot_pre.js?v=1a4b201b"></script>
-<script src="app.js?v=c648b891"></script>
+<script src="app.js?v=e8138f1d"></script>
 
 <script>
 /* ===== أفكار «المدخل المفصل» (٢٠٢٦-١١): حقول الكتب والأعلام وفهارسها ===== */
@@ -1331,5 +1333,5 @@ IX_GROUPS[1][1].push("tabaat","muqaddimat");
 </script>
 <script src="data_mk2.js?v=b6040055"></script>
 <script src="mk2.js?v=1dc1e472"></script>
-<script src="pilot_ed.js?v=85dc5c94"></script>
+<script src="pilot_ed.js?v=cfb39c3b"></script>
 <script src="pilot.js?v=b49aa249"></script>

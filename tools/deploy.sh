@@ -5,7 +5,7 @@
 set -e
 SITE=/home4/mmelmasri/fhrs.mdarej.com/
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
-FILES="index.html data.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js pilot_pre.js pilot_ed.js pilot.js"
+FILES="index.html data.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js pilot_pre.js pilot_ed.js pilot.js feedback.php"
 
 if [ "$BRANCH" = "staging" ]; then
   DEPLOYPATH=${SITE}staging/
@@ -29,7 +29,7 @@ Require valid-user'
   { cat tools/staging/htaccess; echo; echo "$PPD"; } > "${DEPLOYPATH}.htaccess.new"
   mv "${DEPLOYPATH}.htaccess.new" "${DEPLOYPATH}.htaccess"
   printf 'User-agent: *\nDisallow: /\n' > "${DEPLOYPATH}robots.txt"
-  cp tools/staging/staging.js "$DEPLOYPATH"
+  cp tools/staging/staging.js tools/staging/notes.php "$DEPLOYPATH"
   # أيقونات الموقع وصورة المشاركة موجودة في جذر الموقع فقط
   for f in "$SITE"favicon* "$SITE"apple-touch-icon.png "$SITE"og.jpg; do
     [ -f "$f" ] && cp "$f" "$DEPLOYPATH"
