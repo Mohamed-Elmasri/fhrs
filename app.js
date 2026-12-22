@@ -704,8 +704,19 @@ document.addEventListener("click",e=>{
   const j=e.target.closest(".jamb");if(j){const h=drawer.querySelector("#sx-jamia");if(h)h.scrollIntoView({behavior:"smooth",block:"start"});return}
   const t=e.target.closest("[data-b],[data-s]");if(!t)return;
   if(t.closest("summary")) return;
+  const hl=t.dataset.s&&t.closest("#ix-body [data-hl]");
   t.dataset.b?showBook(t.dataset.b):showSch(t.dataset.s);
+  if(hl)setTimeout(()=>cardHL(hl.dataset.hl),80);
 });
+/* الانتقال من الفهرس إلى الموضع نفسه في البطاقة وإبرازه */
+function cardHL(txt){const T=norm(String(txt||"")).replace(/[«»"()\[\]،؛.:]/g," ").replace(/\s+/g," ").trim();if(T.length<4)return;
+  const keys=[T.slice(0,40),T.slice(0,22),T.split(" ").slice(0,3).join(" ")].filter((k,i,a)=>k.length>=4&&a.indexOf(k)===i);
+  const blocks=[...drawer.querySelectorAll("li,p,dd,td,blockquote")].filter(b=>!b.querySelector("li,p,dd,td,blockquote"));
+  const clean=b=>norm(b.textContent).replace(/[«»"()\[\]،؛.:]/g," ").replace(/\s+/g," ");
+  let hit=null;for(const k of keys){hit=blocks.find(b=>clean(b).includes(k));if(hit)break}
+  if(!hit)return;let d=hit.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest("details")}
+  hit.classList.remove("hlx");void hit.offsetWidth;hit.classList.add("hlx");hit.scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(()=>hit.classList.remove("hlx"),4200)}
 /* روابط الأسماء نصوص عادية (span) لتنكسر مع السطر؛ Enter/Space تفتحها كالأزرار */
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target.closest&&e.target.closest('span.link[role="link"]');if(!t)return;e.preventDefault();t.click()});
 
@@ -991,6 +1002,7 @@ function aboutHtml(){
    <li><b>«المدخل المفصل إلى فقه الإمام أحمد»</b> لبكر أبو زيد (ط١، ١٤١٧هـ): قوائم المؤلفين وكتبهم، والمتون المخدومة وما بُني عليها، ونصوص الطباعة.</li>
    <li><b>مقدمة تحقيق «كشاف القناع»</b>: التعريف بالكتب وطبعاتها وشروحها.</li>
    <li><b>مكتبة «تراث» و«المكتبة الشاملة»</b>: بيانات الطبعة المتاحة لكل كتاب مطبوع.</li>
+   <li><b>«الحنابلة خلال ثلاثة عشر قرناً»</b> للطريقي و<b>«علماء نجد»</b> للبسام: كتب العلماء الذين أُضيفوا منهما.</li>
   </ul>
   <h3 id="ab-src2">مصادر التراجم</h3>
   <ul>
@@ -1001,12 +1013,21 @@ function aboutHtml(){
    <li><b>«المدخل المفصل»</b> لما يذكره عن المؤلفين، و<b>«سير أعلام النبلاء»</b> لمن تقدم من المشهورين.</li>
   </ul>
   <h3 id="ab-death">سنة الوفاة</h3>
-  <p>تُؤخذ السنة من أول مصدر يذكرها بهذا الترتيب، ولا يُنظر فيما بعده:</p>
+  <p>تُؤخذ السنة من أول مصدر يذكرها بهذا الترتيب، ولا يُنظر فيما بعده ولو خالفه:</p>
   <ul>
-   <li><b>للحنابلة:</b> «المدخل المفصل»، ثم «طبقات الحنابلة»، ثم «الذيل»، ثم «السحب الوابلة»، ثم «شذرات الذهب»، ثم «مدارج»، ثم «الطريقي».</li>
-   <li><b>لغير الحنابلة</b> (من شيوخهم وتلاميذهم): «سير أعلام النبلاء»، ثم «تاريخ الإسلام»، ثم غيرهما من كتب التراجم العامة.</li>
+   <li><b>للحنابلة:</b> «المدخل المفصل»، ثم «طبقات الحنابلة»، ثم «ذيل طبقات الحنابلة»، ثم «السحب الوابلة»، ثم «شذرات الذهب»، ثم «مدارج تفقه الحنبلي»، ثم «الحنابلة خلال ثلاثة عشر قرناً» للطريقي.</li>
+   <li><b>لغير الحنابلة</b> (من شيوخهم وتلاميذهم وأقاربهم): «سير أعلام النبلاء»، ثم «تاريخ الإسلام»، ثم «تقريب التهذيب»، ثم «تذكرة الحفاظ»، ثم «تاريخ بغداد»، ثم «وفيات الأعيان»، ثم «الأعلام» للزركلي، ثم «معجم المؤلفين».</li>
   </ul>
-  <p>ومن لم تُذكر سنة وفاته في هذه المصادر كلها لا تُكتب له سنة، ولا تُخمَّن.</p>
+  <p><b>ضوابط الترتيب:</b></p>
+  <ul>
+   <li>حاشية المحقق على المصدر تُعدّ من المصدر نفسه، ويُكتفى برأس الحاشية؛ ويُكتب بجوار الإحالة «(حاشية)».</li>
+   <li>إذا ذكر المصدر الأول سنتين في موضعين كُتبتا معاً: (ت: ١١٨٨ أو ١١٨٩)؛ وما كان خطأ طباعياً ظاهراً لا يُعتدّ به.</li>
+   <li>إذا ذكر المصدر المتقدم سنة تقريبية (قريباً من ٨٦٠) وذكر المتأخر سنة محددة توافقها (٨٦٢)، أُخذت المحددة.</li>
+   <li>ما جاء في المصدر بقيد كُتب بقيده: نحو، بعد، قبل، في حدود، كان حياً سنة كذا.</li>
+   <li>تحقق الهوية قبل الأخذ: النسب والطبقة والبلد والشيوخ، حتى لا تؤخذ سنة سميّ.</li>
+   <li>من لم تُذكر سنة وفاته في هذه المصادر كلها لا تُكتب له سنة، ولا تُخمَّن.</li>
+  </ul>
+  ${(()=>{const c={};DATA.S.forEach(s=>{if(s.d)c[s.dsrc||"غيره"]=(c[s.dsrc||"غيره"]||0)+1});const o=["المدخل","طبقات","الذيل","السحب","الشذرات","مدارج","الطريقي"];const k=o.filter(x=>c[x]).concat(Object.keys(c).filter(x=>!o.includes(x)));const n=DATA.S.filter(s=>s.d).length;return `<p class="hint">لـ${ar(n)} عالماً من ${ar(DATA.S.length)} سنة وفاة؛ مأخذها: ${k.map(x=>`${x} ${ar(c[x])}`).join("، ")}.</p>`})()}
   <h3 id="ab-meth">طريقة البناء</h3>
   <ul>
    <li><b>من المصادر وحدها:</b> لا تُنقل معلومة إلا من نص المصدر، والأقوال بنصها مع قائلها، ولكل معلومة إحالة بالجزء والصفحة.</li>
@@ -1017,12 +1038,12 @@ function aboutHtml(){
   </ul>
   <h3 id="ab-lim">حدود الفهرس</h3>
   <ul>
-   <li>يُبنى الفهرس على دفعات من «الطريقي»، فعلماء ما بعد آخر دفعة لم يُضافوا بعد.</li>
+   <li>تراجم الموسوعة هي تراجم «الطريقي» كلها (١–٦٥٦٠)؛ ولم يُضف ملحقاه: من عُدّ من الحنابلة وليس بحنبلي، ومن لم يظهر أنه حنبلي.</li>
    <li>كثير من رواة القرن الثالث لم تُذكر سنة وفاتهم في المصادر، فبطاقاتهم بلا سنة.</li>
    <li>المعاصرون وكثير ممن توفي بعد ١٣٠٠هـ تراجمهم مختصرة لقلة ما في المصادر عنهم.</li>
    <li>الأمثلة الفقهية مقصورة على ما أورده القعيمي في «مدارج».</li>
   </ul>
-  <p class="hint">آخر تحديث: جمادى الأولى ١٤٤٨هـ (أكتوبر ٢٠٢٦م).</p>`]);
+  <p class="hint">آخر تحديث: رجب ١٤٤٨هـ (ديسمبر ٢٠٢٦م).</p>`]);
 
   if(!T.some(t=>t[0]===ABTAB))ABTAB="start";
   return `<div class="set-in"><div class="set-top"><h2 id="about-h">مساعدة</h2><button type="button" class="icbtn" id="about-close" title="إغلاق" aria-label="إغلاق">✕</button></div>
@@ -1609,7 +1630,7 @@ const IXN=t=>norm(String(t||"")).replace(/^ال/,"");
 const IX_GROUPS=[["فهارس العلماء",["alam","kuna","alqab","thana","tabaqat","buldan","kharita","rihal","manasib","madaris","buyut","shuyukh","masail","nisa","sira"]],["فهارس الكتب",["anawin","fnun","mutun","hal","dur","muhaqqiq","talaqqi","salasil","qurun"]],["الفهارس العامة",["amthila","masadir","sinin"]]];
 const IXDEF={};let IXCUR=null,IXBUILT={};
 const ixRef=x=>x?` <small class="ref">(${A(x)})</small>`:"";
-const ixWho=(id,extra,ref)=>{const s=SM[id];return s?`<li>${sLink(s)}${extra?` — ${A(extra)}`:""}${ixRef(ref)}</li>`:""};
+const ixWho=(id,extra,ref)=>{const s=SM[id];return s?`<li${extra?` data-hl="${esc(String(extra).replace(/<[^>]+>/g,"").slice(0,80))}"`:""}>${sLink(s)}${extra?` — ${A(extra)}`:""}${ixRef(ref)}</li>`:""};
 const sByD=(a,b)=>((SM[a]?.d??9999)-(SM[b]?.d??9999));
 function ixAdd(m,k,v){if(!k)return;(m[k]=m[k]||[]).push(v)}
 /* ١ الأعلام */
@@ -2101,7 +2122,9 @@ openDrawer=function(html,entry){
     const a=h.querySelector(".h4act");if(a)a.insertAdjacentHTML("afterbegin",`<button type="button" class="h4b" data-h4="link" title="نسخ رابط القسم" aria-label="نسخ رابط القسم">${SVG_LINK}</button>`)});
   const cp=document.getElementById("dcopy");
   if(cp){cp.insertAdjacentHTML("beforebegin",`<button class="close icbtn" id="dlink" type="button" title="نسخ رابط البطاقة" aria-label="نسخ رابط البطاقة">${SVG_LINK}</button>`);
-    document.getElementById("dlink").onclick=()=>{const h=lkHash(CUR.k,CUR.id);lkSet(h);lkCopy(h,"نُسخ رابط البطاقة")}}
+    document.getElementById("dlink").onclick=()=>{const h=lkHash(CUR.k,CUR.id);lkSet(h);lkCopy(h,"نُسخ رابط البطاقة")};
+    cp.insertAdjacentHTML("beforebegin",`<button class="close icbtn" id="dnote" type="button" title="أرسل ملاحظة على هذه البطاقة" aria-label="أرسل ملاحظة على هذه البطاقة">${SVG_NOTE}</button>`);
+    document.getElementById("dnote").onclick=()=>fbOpen()}
   lkSet(lkHash(entry.k,entry.id));
 };
 const lkCloseDrawer=closeDrawer;
@@ -2121,3 +2144,23 @@ function lkGo(){
 window.addEventListener("hashchange",()=>{try{lkGo()}catch(e){console.error(e)}});
 window.addEventListener("load",()=>{try{lkGo()}catch(e){console.error(e)}});
 
+
+/* ===== أرسل ملاحظة: تُحفظ على خادم الموقع باسم البطاقة ورابطها ===== */
+const SVG_NOTE=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>`;
+function fbOpen(){if(!CUR)return;const title=(CUR.k==="s"?SM[CUR.id]?.name:(BM&&BM[CUR.id]?BM[CUR.id].t:""))||"";
+  let d=document.getElementById("fbdlg");if(d)d.remove();
+  document.body.insertAdjacentHTML("beforeend",`<div id="fbdlg" class="fbdlg" role="dialog" aria-modal="true" aria-labelledby="fbh"><form class="fbin">
+   <h3 id="fbh">ملاحظة على: ${esc(title)}</h3>
+   <p class="hint">اكتب الخطأ أو النقص أو الاقتراح، ومصدرك إن وُجد. تصل الملاحظة إلى القائمين على الموسوعة.</p>
+   <textarea name="t" rows="6" maxlength="3000" required placeholder="الملاحظة"></textarea>
+   <input name="n" maxlength="80" placeholder="اسمك (اختياري)"><input name="c" maxlength="120" placeholder="بريدك أو رقمك للتواصل (اختياري)">
+   <input name="website" tabindex="-1" autocomplete="off" class="fbhp" aria-hidden="true">
+   <div class="fbact"><button type="submit" class="fbsend">إرسال</button><button type="button" class="fbcancel">إلغاء</button></div><p class="fbmsg hint" role="status"></p></form></div>`);
+  d=document.getElementById("fbdlg");const f=d.querySelector("form"),msg=d.querySelector(".fbmsg");
+  const close=()=>d.remove();d.querySelector(".fbcancel").onclick=close;d.addEventListener("click",e=>{if(e.target===d)close()});
+  d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}});f.t.focus();
+  f.onsubmit=async e=>{e.preventDefault();const t=f.t.value.trim();if(t.length<3)return;const b=f.querySelector(".fbsend");b.disabled=true;msg.textContent="جارٍ الإرسال…";
+    const body=new URLSearchParams({k:CUR.k,id:CUR.id,title,url:lkUrl(lkHash(CUR.k,CUR.id)),t,n:f.n.value.trim(),c:f.c.value.trim(),website:f.website.value,site:window.FHRS_STAGING?"staging":"main"});
+    try{const r=await fetch("feedback.php",{method:"POST",body});const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.ok){msg.textContent="وصلت الملاحظة، جزاك الله خيراً.";setTimeout(close,1600)}else{msg.textContent=j.err||"تعذّر الإرسال، أعد المحاولة بعد قليل.";b.disabled=false}}
+    catch(x){msg.textContent="تعذّر الإرسال؛ تأكد من الاتصال بالإنترنت.";b.disabled=false}}}
