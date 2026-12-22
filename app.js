@@ -506,7 +506,7 @@ const PRGEN=new Set(['طبع','طبع متداول','طبعت']);
 const refKeys=s=>String(s||"").split(/[؛;]/).map(x=>x.replace(/\(.*?\)/g,"").replace(/\s+/g," ").trim()).filter(Boolean);
 const dfpNew=(b,have)=>{const H=new Set(have.flatMap(refKeys));return (b.dfp||[]).filter(d=>!refKeys(d.s).some(k=>H.has(k)))};
 function prDetails(b){const notes=[],gen=[],seen={};const pub=b.tr&&b.tr.pub?prNorm(b.tr.pub).split(/\s+/).slice(0,2).join(' '):'';
-  for(const x of (b.prn||[]).concat(dfpNew(b,(b.prn||[]).map(x=>x.s)).map(d=>({n:d.t,s:d.s})))){if(b.pr&&/لم يُ?طبع/.test(x.n))continue;const n=x.n.replace(/^مطبوع[،,]\s*/,'');const k=prNorm(n);
+  for(const x of (Array.isArray(b.prn)?b.prn:[]).concat(dfpNew(b,(Array.isArray(b.prn)?b.prn:[]).map(x=>x.s)).map(d=>({n:d.t,s:d.s})))){if(b.pr&&/لم يُ?طبع/.test(x.n))continue;const n=x.n.replace(/^مطبوع[،,]\s*/,'');const k=prNorm(n);
     if(PRGEN.has(k)){gen.push(x.s);continue}
     if(pub&&pub.length>4&&k.includes(pub))continue;
     if(seen[k]!=null){notes[seen[k]].s+='، '+x.s;continue}seen[k]=notes.length;notes.push({n,s:x.s})}
@@ -2052,7 +2052,7 @@ function showBookSec(b,au,base,k,sib){
   const li=f=>`<li>${A(f.t)}${srcRef(f.s)}</li>`;
   (b.kq||[]).filter(f=>!f.m).forEach(f=>G[KQ2BK[f.k]||"faw"].push(f));
   (b.xs||[]).forEach(x=>G[x.k&&x.k!=="built"?x.k:"faw"].push(x));
-  {const nk=t=>String(t).replace(/[«»().،,:؛\s]/g,"").replace(/^و?(هو|هي)?/,"");const seen=new Set(G.tab.map(f=>nk(f.t)));(b.prn||[]).map(x=>({t:x.n,s:x.s})).concat(dfpNew(b,(b.prn||[]).map(x=>x.s).concat((b.kq||[]).map(x=>x.s),(b.xs||[]).map(x=>x.s)))).forEach(x=>{const k=nk(x.t);if(seen.has(k))return;seen.add(k);G.tab.push(x)})}
+  {const nk=t=>String(t).replace(/[«»().،,:؛\s]/g,"").replace(/^و?(هو|هي)?/,"");const seen=new Set(G.tab.map(f=>nk(f.t)));(Array.isArray(b.prn)?b.prn:[]).map(x=>({t:x.n,s:x.s})).concat(dfpNew(b,(Array.isArray(b.prn)?b.prn:[]).map(x=>x.s).concat((b.kq||[]).map(x=>x.s),(b.xs||[]).map(x=>x.s)))).forEach(x=>{const k=nk(x.t);if(seen.has(k))return;seen.add(k);G.tab.push(x)})}
   const BARE_PR=/^\s*(?:وهو\s+)?(?:مطبوع|مطبوعة|طُبع|طبع|طُبعت|طبعت)(?:\s+(?:مراراً|مرارا|عدة مرات|غير مرة|أكثر من مرة|متداول))?\s*[.،]?\s*$/;const VOL_PR=/^\s*(?:وهو\s+)?(?:مطبوع|مطبوعة|طُبع|طبع|طُبعت|طبعت)\s+في\s+(?:مجلد|مجلدين|جزء|جزأين|جزئين|(?:\S+\s+)?(?:مجلدات|أجزاء|مجلداً|جزءاً)|مجلد واحد|جزء واحد)(?:\s+(?:كبير|ضخم|لطيف|صغير|كبار))?\s*[.،]?\s*$/;const TTL_PR=/^\s*«[^»]+»\s*(?:نظماً\s*)?(?:مطبوع|مطبوعة)\s*[.،]?\s*$/,LAH_PR=/^\s*«?\s*له\s+[^«»]*،\s*مطبوع\s*»?\s*$/,MRR_PR=/^\s*مطبوع\s+طُ?بع\s+مراراً?\s*$/;G.tab=G.tab.filter(f=>{const r=String(f.t),t=r.replace(/[«»]/g,"");return !BARE_PR.test(t)&&!VOL_PR.test(t)&&!TTL_PR.test(r)&&!LAH_PR.test(r)&&!MRR_PR.test(r)});
   const secs=[],body={};
   const put=(key,cnt,html)=>{if(!html)return;const t=BK_T.find(x=>x[0]===key)[1];secs.push([key,t]);body[key]=`<h4 id="bx-${key}">${t}${cnt?` <span class="num">(${ar(cnt)})</span>`:""}</h4>${html}`};
