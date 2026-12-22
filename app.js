@@ -2134,7 +2134,7 @@ function lkGo(){
   let m=hs.match(/^#([sb])\/([^/]+)(?:\/([^/]+))?$/);
   /* رابط بصيغة ?s/… (لا يضيع حين يفتحه برنامج آخر في المتصفح) */
   if(!m){let q="";try{q=decodeURIComponent(location.search||"")}catch(e){}const n=q.match(/^\?([sb])[\/=]([^/&]+)(?:\/([^&]+))?/);
-    if(n){m=n;try{history.replaceState(null,"",location.pathname+"#"+n[1]+"/"+n[2]+(n[3]?"/"+n[3]:""))}catch(e){}}}
+    if(n){m=n;if(/[?&]note=1/.test(q))setTimeout(()=>{try{fbOpen()}catch(e){}},400);try{history.replaceState(null,"",location.pathname+"#"+n[1]+"/"+n[2]+(n[3]?"/"+n[3]:""))}catch(e){}}}
   if(!m)return false;
   const k=m[1],id=decodeURIComponent(m[2]),sec=m[3]?decodeURIComponent(m[3]):"";
   if(k==="s"?!SM[id]:!BM[id])return false;
@@ -2147,7 +2147,7 @@ window.addEventListener("load",()=>{try{lkGo()}catch(e){console.error(e)}});
 
 /* ===== أرسل ملاحظة: تُحفظ على خادم الموقع باسم البطاقة ورابطها ===== */
 const SVG_NOTE=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>`;
-function fbOpen(){if(!CUR)return;const title=(CUR.k==="s"?SM[CUR.id]?.name:(BM&&BM[CUR.id]?BM[CUR.id].t:""))||"";
+function fbOpen(){if(!CUR)return;if(!/(^|\.)mdarej\.com$|^localhost$|^127\./.test(location.hostname)){window.open(lkUrl(lkHash(CUR.k,CUR.id))+"&note=1","_blank","noopener");return}const title=(CUR.k==="s"?SM[CUR.id]?.name:(BM&&BM[CUR.id]?BM[CUR.id].t:""))||"";
   let d=document.getElementById("fbdlg");if(d)d.remove();
   document.body.insertAdjacentHTML("beforeend",`<div id="fbdlg" class="fbdlg" role="dialog" aria-modal="true" aria-labelledby="fbh"><form class="fbin">
    <h3 id="fbh">ملاحظة على: ${esc(title)}</h3>
