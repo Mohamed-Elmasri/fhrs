@@ -1289,7 +1289,7 @@ function mkBookSec(b){const m=MKB[b.id];if(!m)return"";const rows=[];
   if(m.bab)row("الباب الفقهي",`${A(m.bab.v)}${mkR(m.bab)}`);
   if(m.nm){const n=m.nm;row("أسماؤه",`${n.famous?`اشتهر بـ«${A(n.famous)}»`:""}${(n.names||[]).length?`${n.famous?"؛ ":""}ويسمى: ${n.names.map(x=>`«${A(x)}»`).join("، ")}`:""}${mkR(n)}`)}
   if((m.co||[]).length)row("شاركه في تأليفه",m.co.map(c=>mkS(c.a,c.n)+mkR(c)).join("، "));
-  if(m.lc){const l=m.lc,p=[];if(l.tm)p.push(A(l.tm)+(l.to?` (${A(l.to)})`:""));if(l.by||l.byb)p.push(`أكمله ${mkS(l.by)}${l.byb?` في ${mkB(l.byb)}`:""}`);if(l.bq)p.push(A(l.bq));if(l.why)p.push(`سبب فقده: ${A(l.why)}`);row("دورة حياته",p.join(" ← ")+mkR(l))}
+  if(m.lc){const l=m.lc,p=[];if(l.tm)p.push(A(l.tm)+(l.to?` (${A(l.to)})`:""));if(l.by||l.byb)p.push(`أكمله ${mkS(l.by)}${l.byb?` في ${mkB(l.byb)}`:""}`);if(l.bq)p.push(A(l.bq));if(l.why)p.push(`سبب فقده: ${A(l.why)}`);const pl=l.bq&&/مخطوط|مفقود/.test(l.bq)&&b.pr;row("دورة حياته",p.join(" ← ")+mkR(l)+(pl?` ← مطبوع${b.tr&&b.tr.ed?` بتحقيق ${A(b.tr.ed)}`:""}`:""))}
   if((m.sm||[]).length)row("مصادره التي استمد منها",`<ul class="ql">${m.sm.map(x=>`<li>${x.deg?`<span class="chip ty">${A(x.deg)}</span> `:""}${mkB(x.from,x.n)}${mkR(x)}</li>`).join("")}</ul>`);
   const crx=(m.cr||[]).filter(x=>x.rv!==0||(window.fhrsDev&&fhrsDev()));
   if(crx.length)row("المعتمد والمنتقد",`<ul class="ql">${crx.map(x=>`<li>${x.rv===0?`<span class="chip" title="من «الطبقات» و«الذيل»، لم يُراجَع بعد">للمراجعة</span> `:""}<span class="chip ${x.v==="منتقد"?"st":"ty"}">${A(x.v)}</span>${x.why?` ${A(x.why)}`:""}${mkQ(x)}${x.by||x.byn?` — ${mkS(x.by,x.byn)}`:""}${mkR(x)}</li>`).join("")}</ul>`);
