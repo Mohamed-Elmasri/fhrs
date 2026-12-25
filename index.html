@@ -120,6 +120,7 @@ nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--acce
 .src{font-size:11px;font-weight:600;border-radius:6px;padding:0 7px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .src.md{border-color:var(--gold);color:var(--gold)} .src.mk{border-color:var(--t2);color:var(--t2)}
 .src.tq{border-color:#8a6fb0;color:#8a6fb0} .src.dh{border-color:#5f9c8a;color:#5f9c8a} .src.sh{border-color:#c0705a;color:#c0705a} .src.al{border-color:#6f8fb8;color:#6f8fb8} .src.kq{border-color:#9a7b4f;color:#9a7b4f} .src.nj{border-color:#7a8f3c;color:#7a8f3c} .src.tq13{border-color:#b0607e;color:#b0607e}
+.more[hidden]{display:none}
 .more{font:inherit;font-weight:600;margin:16px auto 0;display:block;background:var(--surface);color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:8px 22px;cursor:pointer}
 .more:hover{border-color:var(--accent)}
 .warn{color:var(--t3);font-size:12px}
@@ -995,6 +996,8 @@ li.m2wide{list-style:none;margin-inline-start:-1em}
 .m2phase{width:100%;height:auto;display:block;margin-top:2px}.m2phase .m2pl{font-size:11px;fill:#fff;font-weight:600}.m2phase .m2pn{font-size:10.5px;fill:var(--muted)}
 li.m2tsw{margin-bottom:6px}.m2wn{font-size:13.5px}.m2wn .was{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}.m2wn .now{font-weight:600}
 li.m2ph{list-style:none;margin-inline-start:-1em;background:var(--sunk,transparent);border-radius:6px;padding:4px 10px}
+/* شارات النص الطويل داخل البطاقة تلتف ولا تمد البطاقة أفقياً (مراجعة ٢٠٢٦-١٢-٢٥) */
+.drawer dd .chip,.drawer p .chip{white-space:normal;max-width:100%}
 /* قائمة جانبية بجوار البطاقة (٢٠٢٦-١٢-٢٣) */
 #dside{position:fixed;top:0;bottom:0;right:0;width:var(--dsw);z-index:22;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column}
 #dside[hidden]{display:none}
@@ -1013,12 +1016,17 @@ body.dsplit aside.drawer .dbar{margin-inline:calc(-1*max(20px,(100vw - var(--dsw
 .dsr .t{display:block;font-size:14.5px}
 .dsr .m{display:block;font-size:12.5px;color:var(--muted)}
 @media print{#dside{display:none!important}}
+/* Ctrl+P والبطاقة مفتوحة: تُطبع البطاقة كلها وحدها، لا القائمة التي خلفها (مراجعة ٢٠٢٦-١٢-٢٥) */
+@media print{body:has(#drawer:not([hidden]))>*:not(#drawer){display:none!important}
+ body:has(#drawer:not([hidden])) #drawer{position:static!important;inset:auto!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;transform:none!important;padding:0!important;margin:0!important;border:0!important}
+ html:has(#drawer:not([hidden])),body:has(#drawer:not([hidden])){overflow:visible!important;height:auto!important}
+ #drawer button,#drawer .dbar{display:none!important}}
 html:has(body.dsplit){overflow:hidden}
 </style>
 
 <div class="wrap" dir="rtl" lang="ar">
   <header class="top">
-    <h1>موسوعة الحنابلة<small>قاعدة موحّدة لكتب الحنابلة وعلمائهم، من «مدارج تفقه الحنبلي» للقعيمي و«المدخل المفصل» لبكر أبو زيد</small></h1>
+    <h1>موسوعة الحنابلة<small>قاعدة موحّدة لكتب الحنابلة وعلمائهم، من «مدارج تفقه الحنبلي» للقعيمي و«المدخل المفصل» لبكر أبي زيد</small></h1>
     <nav class="tabs" role="tablist">
     <button role="tab" id="tab-books" aria-selected="true" data-v="books">الكتب</button>
     <button role="tab" id="tab-tree" aria-selected="false" data-v="tree">شجرة المتون</button>
@@ -1254,12 +1262,12 @@ html:has(body.dsplit){overflow:hidden}
     <div class="sfoot"><span class="hint">تُحفظ الإعدادات في هذا المتصفح.</span><button type="button" id="set-reset">استعادة الإعدادات الافتراضية</button></div>
   </div>
 </div>
-<script src="data.js?v=cabff35b"></script>
+<script src="data.js?v=dd9532ca"></script>
 <script src="data_mk.js?v=477560a0"></script>
 <script src="map.js?v=a7d2377d"></script>
 <script src="himg.js?v=688ec77b"></script>
 <script src="pilot_pre.js?v=1a4b201b"></script>
-<script src="app.js?v=29b3b8a2"></script>
+<script src="app.js?v=9e3c8730"></script>
 
 <script>
 /* ===== أفكار «المدخل المفصل» (٢٠٢٦-١١): حقول الكتب والأعلام وفهارسها ===== */
