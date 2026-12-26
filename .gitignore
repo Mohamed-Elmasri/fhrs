@@ -1,1 +1,4 @@
 src/
+# نسخ مضغوطة يولّدها tools/build_site.py محلياً وtools/deploy.sh على الخادم
+*.js.gz
+*.js.br

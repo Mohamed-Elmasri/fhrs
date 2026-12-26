@@ -11,7 +11,11 @@ index.html data.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js
 - خطوط طباعة البطاقة من fonts/*.ttf بدل أصول الـ artifact (/_blob/<id>).
 - رأس الصفحة: viewport وأيقونة الموقع وصورة المشاركة.
 """
-import os, re, sys, shutil, hashlib
+import os, re, sys, shutil, hashlib, gzip
+try:
+    import brotli
+except ImportError:
+    brotli = None
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, 'src')
 JS = ['data.js', 'dabt.js', 'data_mk.js', 'map.js', 'himg.js', 'app.js', 'data_mk2.js', 'mk2.js', 'pilot_pre.js', 'pilot_ed.js', 'pilot.js']
@@ -59,7 +63,23 @@ def main():
             h = hashlib.md5(open(p, 'rb').read()).hexdigest()[:8]
             html = re.sub(r'src="%s(\?v=\w+)?"' % re.escape(f), 'src="%s?v=%s"' % (f, h), html)
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(html)
+    compress()
     print('تم بناء الموقع في', ROOT)
+
+def compress():
+    """نسخ مضغوطة مسبقاً من ملفات JS (f.js.gz دائماً، وf.js.br إن وُجدت وحدة brotli) يرسلها .htaccess بدل الأصل
+    للمتصفح الذي يقبلها. للمعاينة المحلية فقط: هي في .gitignore، ويولّدها tools/deploy.sh على الخادم عند النشر."""
+    for f in JS:
+        p = os.path.join(ROOT, f)
+        if not os.path.exists(p): continue
+        raw = open(p, 'rb').read()
+        with open(p + '.gz', 'wb') as o:
+            o.write(gzip.compress(raw, 9, mtime=0))
+        if brotli:
+            # جودة ٩ سريعة للمعاينة (ثوانٍ)؛ الخادم يضغط بجودة ١٠ إن وُجدت أداة brotli فيه
+            open(p + '.br', 'wb').write(brotli.compress(raw, quality=9, lgwin=24))
+        elif os.path.exists(p + '.br'):
+            os.remove(p + '.br')  # لا تبقى نسخة قديمة تخالف الأصل
 
 if __name__ == '__main__':
     main()
