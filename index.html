@@ -1024,8 +1024,28 @@ body.dsplit aside.drawer .dbar{margin-inline:calc(-1*max(20px,(100vw - var(--dsw
  html:has(#drawer:not([hidden])),body:has(#drawer:not([hidden])){overflow:visible!important;height:auto!important}
  #drawer button,#drawer .dbar{display:none!important}}
 html:has(body.dsplit){overflow:hidden}
+/* ===== حالة التحميل: تظهر من الصفحة الثابتة حتى تُعرض القائمة الأولى (app.js يزيل body.loading) ===== */
+.loadbox{display:none}
+body.loading .loadbox{display:block;margin-top:18px}
+body.loading #v-books .tools,body.loading #more-books,body.loading #cards-books,body.loading #act-books,body.loading #books-hint,body.loading #books-list,body.loading .wrap>footer{display:none!important}
+body.loading nav.tabs,body.loading .hright{opacity:.5;pointer-events:none}
+.loadbox .lmsg{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:var(--accent);margin:0 0 14px}
+.loadbox .lmsg small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:2px}
+.loadbox .spin{flex:none;width:22px;height:22px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:lspin .9s linear infinite}
+.loadbox .skel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r,14px);overflow:hidden}
+.loadbox .skel i{display:block;padding:16px 18px;border-bottom:1px solid var(--line)}
+.loadbox .skel i:last-child{border-bottom:0}
+.loadbox .skel i::before,.loadbox .skel i::after{content:"";display:block;height:14px;border-radius:7px;background:var(--sunk);width:62%;animation:lpulse 1.4s ease-in-out infinite}
+.loadbox .skel i::after{height:10px;width:38%;margin-top:10px}
+.loadbox .skel i:nth-child(2)::before{width:48%}.loadbox .skel i:nth-child(3)::before{width:70%}.loadbox .skel i:nth-child(4)::before{width:55%}
+.loadbox.err .spin,.loadbox.err .skel{display:none}.loadbox.err .lmsg{color:var(--ink)}
+@keyframes lspin{to{transform:rotate(360deg)}}
+@keyframes lpulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.loadbox .spin{animation-duration:2.4s}.loadbox .skel i::before,.loadbox .skel i::after{animation:none}}
 </style>
 
+<body class="loading">
+<script>/* سمة الإعدادات المحفوظة قبل التحميل، حتى تظهر شاشة التحميل بالسمة التي اختارها القارئ */try{var t=JSON.parse(localStorage.getItem("madarij-set")||"{}").theme;if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <div class="wrap" dir="rtl" lang="ar">
   <header class="top">
     <h1>موسوعة الحنابلة<small>قاعدة موحّدة لكتب الحنابلة وعلمائهم، من «مدارج تفقه الحنبلي» للقعيمي و«المدخل المفصل» لبكر أبي زيد</small></h1>
@@ -1061,6 +1081,10 @@ html:has(body.dsplit){overflow:hidden}
         <button class="copy" id="copy-json" type="button">نسخ البيانات</button>
       </div>
     </details>
+    <div class="loadbox" id="loadbox" role="status" aria-live="polite">
+      <p class="lmsg"><span class="spin" aria-hidden="true"></span><span id="loadmsg">جارٍ تحميل الموسوعة…<small>قد يستغرق ذلك بضع ثوانٍ في أول زيارة.</small></span></p>
+      <div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
     <div class="act" id="act-books"></div>
     <p class="hint" id="books-hint"></p>
     <div class="list" id="books-list"></div>
@@ -1270,7 +1294,8 @@ html:has(body.dsplit){overflow:hidden}
 <script src="map.js?v=a7d2377d"></script>
 <script src="himg.js?v=688ec77b"></script>
 <script src="pilot_pre.js?v=1a4b201b"></script>
-<script src="app.js?v=3acc1495"></script>
+<script src="app.js?v=117c8ad8"></script>
+<script>/* إن تعذّر تشغيل الموسوعة بقيت شاشة التحميل: تُبدَّل رسالتها */if(document.body.classList.contains("loading")){document.getElementById("loadbox").classList.add("err");document.getElementById("loadmsg").textContent="تعذّر تحميل الموسوعة. أعد تحميل الصفحة، فإن تكرر ذلك فتأكد من الاتصال بالإنترنت."}</script>
 
 <script>
 /* ===== أفكار «المدخل المفصل» (٢٠٢٦-١١): حقول الكتب والأعلام وفهارسها ===== */
