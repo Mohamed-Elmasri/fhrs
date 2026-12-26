@@ -570,11 +570,11 @@ const relBtn=(arr,lbl)=>{const n=(arr||[]).filter(p=>p.k||p.kf).length;return n?
 function person(p){
   const r=p.r&&SM[p.r];
   const kt=p.k||(p.kf?"مشهور":"");
-  return `<li${kt?' class="relk"':""}>${kt?`<span class="relstar" title="${esc(kt)}" aria-label="من أبرزهم: ${esc(kt)}">${SVG_STAR}</span>`:""}${r?sLink(r):esc(p.n)}${dP(p)}${p.w?` — ${esc(p.w)}`:""}${srcRef(p.s)}${p.x?` <small class="ref">[من ترجمته هو]</small>`:""}</li>`;
+  return `<li${kt?' class="relk"':""}>${kt?`<span class="relstar" title="${esc(kt)}" aria-label="من أبرزهم: ${esc(kt)}">${SVG_STAR}</span>`:""}${r?sLink(r):esc(p.n)}${dP(p)}${r&&p.lh?` <span class="chip lh" title="الربط على الاحتمال: في المصدر «لعله»">لعله</span>`:""}${p.w?` — ${esc(p.w)}`:""}${srcRef(p.s)}${p.x?` <small class="ref">[من ترجمته هو]</small>`:""}</li>`;
 }
 /* الصلة المذكورة في بطاقة الطرف الآخر تظهر هنا أيضاً، مع مصدرها من ترجمته هو */
 function recip(id,arr,key){const have=new Set((arr||[]).map(p=>p.r).filter(Boolean)),other=key==="st"?"t":"st",add=[];
-  ((key==="st"?STU[id]:TCH[id])||new Set()).forEach(o=>{if(have.has(o)||!SM[o])return;const e=(bioOf(o)[other]||[]).find(q=>q.r===id);add.push({n:SM[o].name,r:o,x:1,...(e&&e.s?{s:e.s}:{})})});
+  ((key==="st"?STU[id]:TCH[id])||new Set()).forEach(o=>{if(have.has(o)||!SM[o])return;const e=(bioOf(o)[other]||[]).find(q=>q.r===id);add.push({n:SM[o].name,r:o,x:1,...(e&&e.s?{s:e.s}:{}),...(e&&e.lh?{lh:1}:{})})});
   return add.length?(arr||[]).concat(add):arr}
 const DFL={fn:"الاسم","bi.year":"سنة المولد"}; /* أسماء حقول قديمة في «اختلاف الروايات» */
 function bioHtml(id){
@@ -598,14 +598,14 @@ function bioXHtml(id,w){
   const b=bioOf(id),x=b.x,secs=[];
   const sec=(key,t,arr,f,cls="")=>{if(!arr||!arr.length)return"";secs.push([key,t]);return `<h4 id="sx-${key}">${t} <span class="num">(${ar(arr.length)})</span></h4><ul class="${cls}">${arr.map(f).join("")}</ul>`};
   const linkedFirst=arr=>(arr||[]).slice().sort((p,q)=>(!!q.r)-(!!p.r));
-  const who=(p)=>{const r=p.r&&SM[p.r];return r?sLink(r):A(p.n||p.name)+dP(p)};
-  const bi=x.bi||{},up=x.up||{},de=x.de||{};
+  const who=(p)=>{const r=p.r&&SM[p.r];return (r?sLink(r):A(p.n||p.name)+dP(p))+(r&&p.lh?` <span class="chip lh" title="الربط على الاحتمال: في المصدر «لعله»">لعله</span>`:"")};
+  const bi=x.bi||{},up=x.up||{},de=x.de||{},DBP=dabtOf(id);
   secs.push(["basic","البيانات الأساسية"]);
   let h=`<h4 id="sx-basic">البيانات الأساسية</h4><dl>
-   ${b.fn?`<dt>الاسم</dt><dd>${A(b.fn)}</dd>`:""}${x.kn?`<dt>الكنية واللقب</dt><dd>${A(x.kn)}</dd>`:""}${x.mz?`<dt>المذهب</dt><dd>${A(x.mz.t)}${srcRef(x.mz.s)}</dd>`:""}
-   ${bi.year||bi.place||bi.place_norm?`<dt>المولد</dt><dd>${bi.year?`<b class="num">${A(bi.year)}هـ</b>`:""}${bi.month_day?`، ${A(bi.month_day)}`:""}${placeStr(bi)?` — ${A(placeStr(bi))}`:""}${srcRef(bi.src)}${bi.note?`<div class="sub">${A(bi.note)}</div>`:""}</dd>`:""}
-   ${up.place||up.place_norm?`<dt>النشأة</dt><dd>${up.place&&up.place_norm&&(up.place.startsWith(up.place_norm)||/←|؛|ثم/.test(up.place_norm))?A(up.place):A(up.place_norm||up.place)+(up.place&&up.place_norm&&up.place!==up.place_norm?` <span class="sub-i">(${A(up.place)})</span>`:"")}${srcRef(up.src)}${up.detail?`<div class="sub">${A(up.detail)}</div>`:""}${up.quran?`<div class="sub"><b>القرآن:</b> ${A(up.quran)}</div>`:""}</dd>`:""}
-   ${de.year||de.place||de.place_norm?`<dt>الوفاة</dt><dd>${de.year?`<b class="num">${A(de.year)}هـ</b>`:""}${de.month_day?`، ${A(de.month_day)}`:""}${placeStr(de)?` — ${A(placeStr(de))}`:""}${srcRef(de.src)}${de.burial?`<div class="sub">الدفن: ${A(de.burial)}</div>`:""}</dd>`:""}
+   ${b.fn?`<dt>الاسم</dt><dd>${A(b.fn)}</dd>`:""}${dabtNameRow(DBP)}${x.kn?`<dt>الكنية واللقب</dt><dd>${A(x.kn)}</dd>`:""}${x.mz?`<dt>المذهب</dt><dd>${A(x.mz.t)}${srcRef(x.mz.s)}</dd>`:""}
+   ${bi.year||bi.place||bi.place_norm?`<dt>المولد</dt><dd>${bi.year?`<b class="num">${A(bi.year)}هـ</b>`:""}${bi.month_day?`، ${A(bi.month_day)}`:""}${placeStr(bi)?` — ${A(placeStr(bi))}`:""}${srcRef(bi.src)}${dabtPlace(DBP,"bi")}${bi.note?`<div class="sub">${A(bi.note)}</div>`:""}</dd>`:""}
+   ${up.place||up.place_norm?`<dt>النشأة</dt><dd>${up.place&&up.place_norm&&(up.place.startsWith(up.place_norm)||/←|؛|ثم/.test(up.place_norm))?A(up.place):A(up.place_norm||up.place)+(up.place&&up.place_norm&&up.place!==up.place_norm?` <span class="sub-i">(${A(up.place)})</span>`:"")}${srcRef(up.src)}${dabtPlace(DBP,"up")}${up.detail?`<div class="sub">${A(up.detail)}</div>`:""}${up.quran?`<div class="sub"><b>القرآن:</b> ${A(up.quran)}</div>`:""}</dd>`:""}
+   ${de.year||de.place||de.place_norm?`<dt>الوفاة</dt><dd>${de.year?`<b class="num">${A(de.year)}هـ</b>`:""}${de.month_day?`، ${A(de.month_day)}`:""}${placeStr(de)?` — ${A(placeStr(de))}`:""}${srcRef(de.src)}${dabtPlace(DBP,"de")}${de.burial?`<div class="sub">الدفن: ${A(de.burial)}</div>`:""}</dd>`:""}
    ${b.f&&b.f.length?`<dt>مواضع الترجمة</dt><dd>${fpHtml(b.f,b)}</dd>`:""}</dl>`;
   if(typeof mkSchSec==="function")mkSchSec(id).forEach(([k,t,hh])=>{secs.push([k,t]);h+=`<h4 id="sx-${k}">${t}</h4>${hh}`});
   h+=sec("fam","الأسرة",(x.fam||[]).slice().sort((p,q)=>q.sc-p.sc),f=>`<li><span class="chip ty">${A(f.rel||"")}</span> ${who(f)}${f.sc?` <span class="chip st">من أهل العلم</span>`:""}${f.nt?`<div class="sub">${A(f.nt)}</div>`:""}${srcRef(f.s)}</li>`);
@@ -708,9 +708,25 @@ const deathDiff=s=>{if(s.nodf||!SHOW_DDIFF)return "";if(!s.d||deathAgree(s))retu
   const rows=deathYears(s).filter(([k,y])=>k!=="dsrc"&&y!==s.d).map(([k,y])=>`في «${SRCN[k]}» ${ar(y)}هـ`);
   const raw=[s.vf&&s.vf.s&&!yNum(s.vf.s)?`السحب الوابلة: ${s.vf.s}`:""].filter(Boolean);
   const all=rows.concat(raw.map(x=>esc(x.replace(/\d+/g,ar))));return all.length?`<dt>اختلاف المصادر</dt><dd>${all.join("؛ ")}</dd>`:""};
+/* ضبط الأعلام والبلدان (dabt.js): الضبط المنقول بنصه ومصدره لكلمات اسم العالم وبلدانه */
+const DBDI=/[\u064B-\u0652\u0640\u0670]/g;
+function dabtPick(L,id){if(!L)return null;return L.find(e=>e.o&&e.o.includes(id))||L.find(e=>!e.o&&!(e.x&&e.x.includes(id)))||null}
+function dabtOf(id){if(typeof DABT==="undefined")return {n:{},p:[]};const s=SM[id],b=bioOf(id),x=b.x||{},n={},p=[],seen=new Set();
+  ((s.name||"")+" "+(b.fn||"")).replace(DBDI,"").split(/[^\u0621-\u064A]+/).forEach(w=>{if(!w||n[w])return;const e=dabtPick(DABT.n[w],id);if(e)n[w]=e});
+  ["bi","de","up"].forEach(k=>{let q=x[k]&&x[k].place_norm;(Array.isArray(q)?q:[q]).forEach(w=>{if(!w||seen.has(w))return;seen.add(w);const e=dabtPick(DABT.p[w.replace(DBDI,"")],id);if(e)p.push([w,e,k])})});
+  return {n,p}}
+const dabtName=(t,d)=>esc(t).replace(/[\u0621-\u064A\u064B-\u0652\u0640\u0670]+/g,w=>{const e=d.n[w.replace(DBDI,"")];return e?e.v:w});
+const dbV=v=>esc(v.replace(/\s*\(.*?\)\s*$/,""));const dabtOne=e=>`<b class="dbv">${dbV(e.v)}</b>: ${esc(e.h)}${e.s?` <span class="ref">(${e.s.u?`<a href="${e.s.u}" target="_blank" rel="noopener">${esc(e.s.t)}</a>`:esc(e.s.t)})</span>`:""}`;
+const dabtAlts=e=>(e.a||[]).map(a=>`<div class="sub">وفيه أيضاً: ${dabtOne(a)}</div>`).join("");
+function dabtList(d){const rows=Object.values(d.n);if(!rows.length)return "";
+  return `<div class="dabt">${rows.map(e=>`<div class="dbi">${dabtOne(e)}${dabtAlts(e)}</div>`).join("")}</div>`}
+function dabtHtml(d){const l=dabtList(d);return l?`<div class="dabt dbtop"><span class="dbl">ضبط الاسم</span>${l}</div>`:""}
+function dabtNameRow(d){const l=dabtList(d);return l?`<dt>ضبط الاسم</dt><dd>${l}</dd>`:""}
+function dabtPlace(d,k){const r=d.p.filter(x=>x[2]===k);if(!r.length)return "";
+  return `<div class="dabt dbp">${r.map(([w,e])=>`<div class="dbi">ضبطها: ${dabtOne(e)}${dabtAlts(e)}</div>`).join("")}</div>`}
 function showSch(id){
-  const s=SM[id],w=worksOf(id);SCHF=null;
-  openDrawer(`<h2>${esc(s.name)}${dT(s)}${jamHtml(id)?`<button type="button" class="jamb" title="الترجمة الجامعة" aria-label="انتقل إلى الترجمة الجامعة">${SVG_MS}</button>`:""}</h2><div class="hrow"><span class="chip tb${tb(s)}">${TBN[tb(s)]}</span>${s.c?`<span class="chip ty">معاصر</span>`:""}</div><div class="hrow srow">${schSrcTips(s)?`<span class="srcic" title="المصادر: اضغط أي مصدر لحصر البطاقة فيما نُقل عنه" aria-hidden="true">${SVG_FILTER}</span>`:""}${schSrcTips(s)}</div>
+  const s=SM[id],w=worksOf(id),DB=dabtOf(id);SCHF=null;
+  openDrawer(`<h2>${dabtName(s.name,DB)}${dT(s)}${jamHtml(id)?`<button type="button" class="jamb" title="الترجمة الجامعة" aria-label="انتقل إلى الترجمة الجامعة">${SVG_MS}</button>`:""}</h2>${bioOf(id).x?"":dabtHtml(DB)}<div class="hrow"><span class="chip tb${tb(s)}">${TBN[tb(s)]}</span>${s.c?`<span class="chip ty">معاصر</span>`:""}</div><div class="hrow srow">${schSrcTips(s)?`<span class="srcic" title="المصادر: اضغط أي مصدر لحصر البطاقة فيما نُقل عنه" aria-hidden="true">${SVG_FILTER}</span>`:""}${schSrcTips(s)}</div>
   <div id="sfbar" class="sfbar" hidden>المعروض: ما نُقل عن «<b></b>» فقط <button type="button" id="sfreset" class="sfreset">إظهار كل المصادر</button></div>
   <p id="sfempty" class="hint" hidden>لا معلومات في هذه البطاقة منسوبة إلى هذا المصدر سوى ورود اسم العالم فيه.</p>
   <dl><dt>الوفاة</dt><dd class="num">${deathCell(s)}</dd>
