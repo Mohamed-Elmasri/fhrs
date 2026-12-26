@@ -718,12 +718,12 @@ function dabtOf(id){if(typeof DABT==="undefined")return {n:{},p:[]};const s=SM[i
 const dabtName=(t,d)=>esc(t).replace(/[\u0621-\u064A\u064B-\u0652\u0640\u0670]+/g,w=>{const e=d.n[w.replace(DBDI,"")];return e?e.v:w});
 const dbV=v=>esc(v.replace(/\s*\(.*?\)\s*$/,""));const dabtOne=e=>`<b class="dbv">${dbV(e.v)}</b>: ${esc(e.h)}${e.s?` <span class="ref">(${e.s.u?`<a href="${e.s.u}" target="_blank" rel="noopener">${esc(e.s.t)}</a>`:esc(e.s.t)})</span>`:""}`;
 const dabtAlts=e=>(e.a||[]).map(a=>`<div class="sub">وفيه أيضاً: ${dabtOne(a)}</div>`).join("");
-function dabtHtml(d){const rows=Object.values(d.n);if(!rows.length)return "";
-  return `<details class="dabt"><summary>ضبط الاسم: ${rows.map(e=>`<b class="dbv">${esc(e.v)}</b>`).join("، ")}</summary><ul>${rows.map(e=>`<li>${dabtOne(e)}${dabtAlts(e)}</li>`).join("")}</ul></details>`}
-function dabtNameRow(d){const rows=Object.values(d.n);if(!rows.length)return "";
-  return `<dt>ضبط الاسم</dt><dd><details class="dabt dbp"><summary>${rows.map(e=>`<b class="dbv">${dbV(e.v)}</b>`).join("، ")}</summary><ul>${rows.map(e=>`<li>${dabtOne(e)}${dabtAlts(e)}</li>`).join("")}</ul></details></dd>`}
+function dabtList(d){const rows=Object.values(d.n);if(!rows.length)return "";
+  return `<div class="dabt">${rows.map(e=>`<div class="dbi">${dabtOne(e)}${dabtAlts(e)}</div>`).join("")}</div>`}
+function dabtHtml(d){const l=dabtList(d);return l?`<div class="dabt dbtop"><span class="dbl">ضبط الاسم</span>${l}</div>`:""}
+function dabtNameRow(d){const l=dabtList(d);return l?`<dt>ضبط الاسم</dt><dd>${l}</dd>`:""}
 function dabtPlace(d,k){const r=d.p.filter(x=>x[2]===k);if(!r.length)return "";
-  return r.map(([w,e])=>`<details class="dabt dbp"><summary>ضبط البلد: <b class="dbv">${dbV(e.v)}</b></summary><div>${dabtOne(e)}${dabtAlts(e)}</div></details>`).join("")}
+  return `<div class="dabt dbp">${r.map(([w,e])=>`<div class="dbi">ضبطها: ${dabtOne(e)}${dabtAlts(e)}</div>`).join("")}</div>`}
 function showSch(id){
   const s=SM[id],w=worksOf(id),DB=dabtOf(id);SCHF=null;
   openDrawer(`<h2>${dabtName(s.name,DB)}${dT(s)}${jamHtml(id)?`<button type="button" class="jamb" title="الترجمة الجامعة" aria-label="انتقل إلى الترجمة الجامعة">${SVG_MS}</button>`:""}</h2>${bioOf(id).x?"":dabtHtml(DB)}<div class="hrow"><span class="chip tb${tb(s)}">${TBN[tb(s)]}</span>${s.c?`<span class="chip ty">معاصر</span>`:""}</div><div class="hrow srow">${schSrcTips(s)?`<span class="srcic" title="المصادر: اضغط أي مصدر لحصر البطاقة فيما نُقل عنه" aria-hidden="true">${SVG_FILTER}</span>`:""}${schSrcTips(s)}</div>
