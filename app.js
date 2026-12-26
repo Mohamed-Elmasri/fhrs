@@ -28,6 +28,24 @@ const dKind=s=>{const n=(s&&s.dnote||"").trim();return !s||!s.d?"":/^كان حي
 const dPfx=s=>dKind(s)==="alive"?"كان حياً ":"ت: ";
 const dTxt=s=>{if(!s)return "";const k=dKind(s);return s.d?(k&&k!=="alive"?k:"")+ar(s.d):(approxD(s)||"").replace(/هـ$/,"")};
 const bioOf=id=>BIO[id]||{};
+/* ===== البيانات الكاملة =====
+   القوائم والتصفية والبحث تكفيها نواة البيانات (data_core.js)؛ وبقية التراجم والترجمة الجامعة (data_full.js) تصل بعد ظهور القوائم.
+   ما يحتاجها (بطاقة عالم أو كتاب، والفهارس، والطباعة، ونسخ البيانات) ينتظرها ويعرض «جارٍ التحميل…» مكانه ثم يظهر كما هو. */
+const FULLP=window.fhrsFull||null;
+let FULL_OK=!FULLP||!!FULLP.done;
+if(FULLP)FULLP.then(()=>{FULL_OK=true},()=>{});
+const FULL_WAIT=`<p class="fwait" role="status"><span class="spin" aria-hidden="true"></span><span>جارٍ التحميل…</span></p>`;
+const FULL_ERR="تعذّر تحميل بيانات الموسوعة. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.";
+/* f() الآن إن وصلت البيانات، وإلا حين تصل؛ fail(e) إن تعذّر تحميلها */
+function whenFull(f,fail){if(FULL_OK){f();return}FULLP.start().then(()=>{FULL_OK=true;f()},e=>{if(fail)fail(e)})}
+/* بطاقة طُلبت قبل وصول البيانات: اللوحة تُفتح بـ«جارٍ التحميل…» ثم تُرسم البطاقة نفسها فيها، ما لم تُغلق أو تُطلب بطاقة غيرها */
+let FULL_CARD=null;
+function cardWait(run){const tok=FULL_CARD={};openDrawer(FULL_WAIT);
+  whenFull(()=>{if(FULL_CARD!==tok)return;FULL_CARD=null;if(!drawer.hidden)run()},
+    ()=>{if(FULL_CARD!==tok||drawer.hidden)return;FULL_CARD=null;const w=drawer.querySelector(".fwait");if(w){w.classList.add("err");w.lastChild.textContent=FULL_ERR}})}
+/* لما يُفتح فوق الصفحة (الطباعة، نسخ البيانات): رسالة «جارٍ التحميل…» حتى تصل البيانات */
+function toastWait(f){if(FULL_OK)return f();const tok=toastWait.t={};toast.textContent="جارٍ التحميل…";toast.hidden=false;clearTimeout(say.t);
+  whenFull(()=>{if(toastWait.t!==tok)return;toast.hidden=true;f()},()=>{if(toastWait.t===tok)say(FULL_ERR)})}
 const EDGES=new Set();Object.entries(BIO).forEach(([k,b])=>(b.t||[]).forEach(t=>t.r&&EDGES.add(k+">"+t.r)));
 /* صلات الشيوخ والتلاميذ في الاتجاهين */
 const TCH={},STU={};const addE=(t,s)=>{if(!SM[t]||!SM[s]||t===s)return;(TCH[s]=TCH[s]||new Set()).add(t);(STU[t]=STU[t]||new Set()).add(s)};
@@ -568,7 +586,7 @@ const genN=n=>n.replace(/(^|\s)أبو(?=\s)/g,"$1أبي");
 const lamN=n=>{n=genN(n);return /^ال/.test(n)?"ل"+n.slice(1):"ل"+n};
 const sLinkT=(s,t)=>`<span class="link" role="link" tabindex="0" data-s="${s.id}">${t}</span>${dT(s)}`;
 const defTxt=t=>esc(t).replace(/\[\[(.+?)\]\]/g,(m,r)=>`<span class="ref">(${r})</span>`).replace(/لـ\{s:(\w+)\}/g,(m,i)=>SM[i]?sLinkT(SM[i],esc(lamN(SM[i].name))):m).replace(/\{s:(\w+)\|([^}]+)\}/g,(m,i,x)=>SM[i]?sLinkT(SM[i],x):x).replace(/\{s:(\w+)\}/g,(m,i)=>SM[i]?sLink(SM[i]):m).replace(/\{b:(\w+)\}/g,(m,i)=>BM[i]?bLink(BM[i]):m);
-function showBook(id){
+function showBook(id){if(!FULL_OK)return cardWait(()=>showBook(id));
   const b=BM[id],au=SM[b.a],base=b.b&&BM[b.b],k=kids(id).concat(kids2(id)),sib=worksOf(b.a).filter(x=>x.id!==id);
   return showBookSec(b,au,base,k,sib);
   openDrawer(`<h2>${esc(b.t)}</h2><div class="hrow"><span class="chip ty">${esc(b.ty)}</span>${b.st?`<span class="chip st">${b.st}</span>`:""}${recChip(b.r)}</div><div class="hrow srow">${bookSrcTips(b)?`<span class="srcic" title="المصادر: اضغط أي مصدر لفتح موضعه" aria-hidden="true">${SVG_LINK}</span>`:""}${bookSrcTips(b)}${prTip(b)}</div>
@@ -747,7 +765,7 @@ function dabtHtml(d){const l=dabtList(d);return l?`<div class="dabt dbtop"><span
 function dabtNameRow(d){const l=dabtList(d);return l?`<dt>ضبط الاسم</dt><dd>${l}</dd>`:""}
 function dabtPlace(d,k){const r=d.p.filter(x=>x[2]===k);if(!r.length)return "";
   return `<div class="dabt dbp">${r.map(([w,e])=>`<div class="dbi">ضبطها: ${dabtOne(e)}${dabtAlts(e)}</div>`).join("")}</div>`}
-function showSch(id){
+function showSch(id){if(!FULL_OK)return cardWait(()=>showSch(id));
   const s=SM[id],w=worksOf(id),DB=dabtOf(id);SCHF=null;
   openDrawer(`<h2>${dabtName(s.name,DB)}${dT(s)}${jamHtml(id)?`<button type="button" class="jamb" title="الترجمة الجامعة" aria-label="انتقل إلى الترجمة الجامعة">${SVG_MS}</button>`:""}</h2>${bioOf(id).x?"":dabtHtml(DB)}<div class="hrow"><span class="chip tb${tb(s)}">${TBN[tb(s)]}</span>${s.c?`<span class="chip ty">معاصر</span>`:""}</div><div class="hrow srow">${schSrcTips(s)?`<span class="srcic" title="المصادر: اضغط أي مصدر لحصر البطاقة فيما نُقل عنه" aria-hidden="true">${SVG_FILTER}</span>`:""}${schSrcTips(s)}</div>
   <div id="sfbar" class="sfbar" hidden>المعروض: ما نُقل عن «<b></b>» فقط <button type="button" id="sfreset" class="sfreset">إظهار كل المصادر</button></div>
@@ -781,7 +799,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;c
 /* ===== نسخ البيانات ===== */
 const toast=document.getElementById("toast");
 function say(m){toast.textContent=m;toast.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>toast.hidden=true,2200)}
-document.getElementById("copy-json").addEventListener("click",()=>{
+document.getElementById("copy-json").addEventListener("click",()=>toastWait(()=>{
   const data=JSON.stringify({sources:["مدارج تفقه الحنبلي — القعيمي، ط2 1437هـ","المدخل المفصل إلى فقه الإمام أحمد — بكر أبو زيد، ط1 1417هـ"],
     tabaqat:{"المتقدمون":"241-403","المتوسطون":"403-884","المتأخرون":"885-"},
     scholars:DATA.S.map(s=>({id:s.id,name:s.name,death_ah:s.d??null,death_source:s.dsrc??null,death_note:s.dnote||null,verified:s.vf?{sahb:s.vf.s||null,sahb_mention:s.vf.m||null,alam:s.vf.a||null,note:s.vf.n||null}:null,alam_entry:s.al?{vol:s.al.v,page:s.al.p,death_ah:s.al.dy}:null,tabaqa:TBN[tb(s)],contemporary:!!s.c,sources:s.src,note:s.note||null,biography:BIO[s.id]?{full_name:BIO[s.id].fn||null,found_in:(BIO[s.id].f||[]).map(f=>({source:f.s,vol:f.v||null,page:f.p||null})),teachers:(BIO[s.id].t||[]).map(t=>({name:t.n,scholar_id:t.r||null,what:t.w||null,src:t.s||null})),students:(BIO[s.id].st||[]).map(t=>({name:t.n,scholar_id:t.r||null,what:t.w||null,src:t.s||null})),books_studied:(BIO[s.id].sd||[]).map(x=>({book:x.b,with:x.w||null,how:x.h||null,src:x.s||null})),books_taught:(BIO[s.id].tg||[]).map(x=>({book:x.b,where:x.w||null,src:x.s||null})),posts:(BIO[s.id].po||[]).map(x=>({title:x.t,src:x.s||null})),note:BIO[s.id].nt||null}:null})),
@@ -791,7 +809,7 @@ document.getElementById("copy-json").addEventListener("click",()=>{
     openDrawer(`<h2>بيانات الفهرس</h2><p class="hint">تعذّر النسخ التلقائي؛ حدّد النص وانسخه يدوياً.</p><textarea id="json-out" style="width:100%;height:60vh;font:12px monospace;direction:ltr" readonly>${esc(data)}</textarea>`);
     document.getElementById("json-out").select();
   });
-});
+}));
 
 /* ===== مساعدة ===== */
 const aboutEl=$("about");
@@ -813,7 +831,7 @@ function aboutHtml(){
   T.push(["start","البداية",`
   <h3 id="ab-what">ما موسوعة الحنابلة؟</h3>
   <p>«موسوعة الحنابلة» قاعدة موحّدة لكتب المذهب الحنبلي وعلمائه. يربط كل كتاب بمؤلفه وبأصله وبما بُني عليه، ويربط كل عالم بأسرته وشيوخه وتلاميذه وكتبه، مع أمثلة فقهية من «مدارج تفقه الحنبلي». وُضع لطالب الفقه الحنبلي الذي يريد أن يعرف ماذا يقرأ، ومن ألّفه، ومتى، وأين يقع من سلسلة المتون وشروحها.</p>
-  <div class="anums">${[[B.length,"كتاباً"],[B.filter(b=>b.b).length,"خدمة على متن"],[nRoots,"شجرة متن"],[DATA.S.length,"عالماً"],[Object.keys(JAM).length,"ترجمة جامعة"],[EDGES.size,"صلة شيخ وتلميذ"],[EX.length,"مثالاً فقهياً"]].map(([n,l])=>`<div><b class="num">${ar(n)}</b><span>${l}</span></div>`).join("")}</div>
+  <div class="anums">${[[B.length,"كتاباً"],[B.filter(b=>b.b).length,"خدمة على متن"],[nRoots,"شجرة متن"],[DATA.S.length,"عالماً"],[typeof JAM!=="undefined"?Object.keys(JAM).length:JAM_N,"ترجمة جامعة"],[EDGES.size,"صلة شيخ وتلميذ"],[EX.length,"مثالاً فقهياً"]].map(([n,l])=>`<div><b class="num">${ar(n)}</b><span>${l}</span></div>`).join("")}</div>
   <h3 id="ab-parts">أجزاء الصفحة</h3>
   ${fig("home","الصفحة الرئيسية: الشريط العلوي بأبوابه، ثم بطاقات الأرقام، ثم البحث والتصفية، ثم القائمة.")}
   <dl class="adl">
@@ -1183,7 +1201,7 @@ function pmSum0(){const m=pfv("pf-m"),cust=m==="c";$("pf-oC").hidden=!cust;
   $("pm-sum").innerHTML=`${ar(q.S.length)} عالماً و${ar(q.B.length)} كتاباً — نحو <b class="num">${ar(Math.max(est,1))}</b> صفحة`;
   $("pm-go").textContent="إنشاء PDF";$("pm-go").disabled=!(q.S.length+q.B.length)||(!q.sS.size&&q.S.length&&!q.B.length);
   if(est>400){w.hidden=false;const mn=Math.ceil(est/300),mt=mn===1?"دقيقة":mn===2?"دقيقتين":mn<=10?`${ar(mn)} دقائق`:`${ar(mn)} دقيقة`;w.textContent=`الملف كبير يُنشأ في المتصفح صفحةً صفحة، وقد يستغرق نحو ${mt}. أبقِ الصفحة مفتوحة حتى يكتمل.`}}
-function openPrint(){pfInit();pfIxInit();pfTab(PF_TAB);pm.hidden=false;document.body.style.overflow="hidden";pmSum();$("pm-go").focus()}
+function openPrint(){if(!FULL_OK)return toastWait(openPrint);pfInit();pfIxInit();pfTab(PF_TAB);pm.hidden=false;document.body.style.overflow="hidden";pmSum();$("pm-go").focus()}
 function closePrint(){if($("pm-go").dataset.busy)return;pm.hidden=true;document.body.style.overflow=""}
 $("print-open").addEventListener("click",openPrint);$("pm-close").addEventListener("click",closePrint);
 pm.addEventListener("change",pmSum);pm.addEventListener("input",e=>{if(e.target.type==="number")pmSum()});
@@ -1602,6 +1620,8 @@ FB.update(true);renderTree();
   if(!v)try{v=localStorage.getItem("madarij-view")}catch(e){}
   if(v&&VIEWS.includes(v))showView(v)})();
 document.body.classList.remove("loading");
+/* بقية البيانات تُحمَّل الآن في الخلفية، والقوائم تعمل في أثناء ذلك */
+if(FULLP)FULLP.start();
 {const idle=window.requestIdleCallback||(f=>setTimeout(f,300));
  idle(()=>{try{FS.ensure()}catch(e){console.error(e)}idle(()=>{try{FE.ensure()}catch(e){console.error(e)}})})}
 /* ===== الإعدادات (٢٠٢٦-١٠-٢٢) ===== */
@@ -1952,7 +1972,10 @@ function ixRows(e,q){
   if(e.sub)return e.sub.map(([l,a])=>{const r=a.filter(o=>!q||norm(SM[o.id].name).includes(q));return r.length?`<li class="ixsub"><b>${l} <span class="num">(${ar(r.length)})</span></b><ul>${r.map(o=>ixWho(o.id,o.x||"",o.ref)).join("")}</ul></li>`:""}).filter(Boolean);
   return e.items.filter(o=>!q||norm(SM[o.id]?.name+" "+(o.x||"")).includes(q)).map(o=>ixWho(o.id,o.x,o.ref));
 }
-function ixRender(){const def=IXDEF[IXCUR];if(!def)return;const data=IXBUILT[IXCUR]||(IXBUILT[IXCUR]=def.build());const q=norm($("q-idx").value.trim());
+function ixRender(){const def=IXDEF[IXCUR];if(!def)return;
+  if(!FULL_OK){$("ix-title").textContent=def.t;$("ix-desc").textContent=def.d;$("ix-body").innerHTML=FULL_WAIT;$("ix-count").textContent="";
+    if(!ixRender.w){ixRender.w=1;whenFull(()=>{ixRender.w=0;if(!$("v-idx").hidden)ixRender()},()=>{ixRender.w=0;const w=$("ix-body").querySelector(".fwait");if(w){w.classList.add("err");w.lastChild.textContent=FULL_ERR}})}return}
+  const data=IXBUILT[IXCUR]||(IXBUILT[IXCUR]=def.build());const q=norm($("q-idx").value.trim());
   $("ix-title").textContent=def.t;$("ix-desc").textContent=def.d;
   if(def.custom){$("ix-body").innerHTML=ixMapHtml(data,q);$("ix-count").textContent="";return}
   let shown=0,lastGrp=null;const html=data.map(e=>{const kq=q&&norm(String(e.k)).includes(q);const rows=ixRows(e,kq?"":q);if(!rows.length)return "";shown++;
@@ -2198,16 +2221,19 @@ function lkGo(){
   let m=hs.match(/^#([sb])\/([^/]+)(?:\/([^/]+))?$/);
   /* رابط بصيغة ?s/… (لا يضيع حين يفتحه برنامج آخر في المتصفح) */
   if(!m){let q="";try{q=decodeURIComponent(location.search||"")}catch(e){}const n=q.match(/^\?([sb])[\/=]([^/&]+)(?:\/([^&]+))?/);
-    if(n){m=n;if(/[?&]note=1/.test(q))setTimeout(()=>{try{fbOpen()}catch(e){}},400);try{history.replaceState(null,"",location.pathname+"#"+n[1]+"/"+n[2]+(n[3]?"/"+n[3]:""))}catch(e){}}}
+    if(n){m=n;if(/[?&]note=1/.test(q))setTimeout(()=>whenFull(()=>{try{fbOpen()}catch(e){}}),400);try{history.replaceState(null,"",location.pathname+"#"+n[1]+"/"+n[2]+(n[3]?"/"+n[3]:""))}catch(e){}}}
   if(!m)return false;
   const k=m[1],id=decodeURIComponent(m[2]),sec=m[3]?decodeURIComponent(m[3]):"";
   if(k==="s"?!SM[id]:!BM[id])return false;
+  if(!FULL_OK){cardWait(()=>{lkPop=true;try{lkGo()}catch(e){console.error(e)}finally{lkPop=false}});return true}
   if(!(CUR&&CUR.k===k&&CUR.id===id&&!drawer.hidden)){k==="b"?showBook(id):showSch(id)}
   if(sec){const h=document.getElementById((k==="b"?"bx-":"sx-")+sec);if(h){h.scrollIntoView({block:"start"});lkSet(lkHash(k,id,sec))}}
   return true}
 function lkNav(){lkPop=true;try{if(!lkGo()&&!drawer.hidden)closeDrawer()}catch(e){console.error(e)}finally{lkPop=false}}
 window.addEventListener("popstate",lkNav);window.addEventListener("hashchange",lkNav);
-window.addEventListener("load",()=>{lkPop=true;try{lkGo()}catch(e){console.error(e)}finally{lkPop=false}});
+/* أول فتح للرابط بعد تشغيل كل ملفات الصفحة (لا ننتظر حدث load، فهو ينتظر data_full.js) */
+{const lkFirst=()=>{lkPop=true;try{lkGo()}catch(e){console.error(e)}finally{lkPop=false}};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",lkFirst);else setTimeout(lkFirst)}
 
 
 /* ===== أرسل ملاحظة: تُحفظ على خادم الموقع باسم البطاقة ورابطها ===== */

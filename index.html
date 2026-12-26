@@ -1042,6 +1042,11 @@ body.loading nav.tabs,body.loading .hright{opacity:.5;pointer-events:none}
 @keyframes lspin{to{transform:rotate(360deg)}}
 @keyframes lpulse{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.loadbox .spin{animation-duration:2.4s}.loadbox .skel i::before,.loadbox .skel i::after{animation:none}}
+/* بطاقة أو فهرس طُلب قبل وصول بقية البيانات (data_full.js): «جارٍ التحميل…» مكانه حتى يصل */
+.fwait{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:var(--accent);margin:0;padding:28px 6px}
+.fwait .spin{flex:none;width:22px;height:22px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:lspin .9s linear infinite}
+.fwait.err{color:var(--ink)}.fwait.err .spin{display:none}
+@media (prefers-reduced-motion:reduce){.fwait .spin{animation-duration:2.4s}}
 </style>
 
 <body class="loading">
@@ -1288,13 +1293,13 @@ body.loading nav.tabs,body.loading .hright{opacity:.5;pointer-events:none}
     <div class="sfoot"><span class="hint">تُحفظ الإعدادات في هذا المتصفح.</span><button type="button" id="set-reset">استعادة الإعدادات الافتراضية</button></div>
   </div>
 </div>
-<script src="data.js?v=19b7eac5"></script>
+<script src="data_core.js?v=7bca19ed" data-full="data_full.js?v=6c5cac63"></script>
 <script src="dabt.js?v=adbfd807"></script>
 <script src="data_mk.js?v=eba517fe"></script>
 <script src="map.js?v=a7d2377d"></script>
 <script src="himg.js?v=688ec77b"></script>
 <script src="pilot_pre.js?v=1a4b201b"></script>
-<script src="app.js?v=117c8ad8"></script>
+<script src="app.js?v=b8f62d15"></script>
 <script>/* إن تعذّر تشغيل الموسوعة بقيت شاشة التحميل: تُبدَّل رسالتها */if(document.body.classList.contains("loading")){document.getElementById("loadbox").classList.add("err");document.getElementById("loadmsg").textContent="تعذّر تحميل الموسوعة. أعد تحميل الصفحة، فإن تكرر ذلك فتأكد من الاتصال بالإنترنت."}</script>
 
 <script>
