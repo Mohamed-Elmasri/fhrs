@@ -570,11 +570,11 @@ const relBtn=(arr,lbl)=>{const n=(arr||[]).filter(p=>p.k||p.kf).length;return n?
 function person(p){
   const r=p.r&&SM[p.r];
   const kt=p.k||(p.kf?"مشهور":"");
-  return `<li${kt?' class="relk"':""}>${kt?`<span class="relstar" title="${esc(kt)}" aria-label="من أبرزهم: ${esc(kt)}">${SVG_STAR}</span>`:""}${r?sLink(r):esc(p.n)}${dP(p)}${p.w?` — ${esc(p.w)}`:""}${srcRef(p.s)}${p.x?` <small class="ref">[من ترجمته هو]</small>`:""}</li>`;
+  return `<li${kt?' class="relk"':""}>${kt?`<span class="relstar" title="${esc(kt)}" aria-label="من أبرزهم: ${esc(kt)}">${SVG_STAR}</span>`:""}${r?sLink(r):esc(p.n)}${dP(p)}${r&&p.lh?` <span class="chip lh" title="الربط على الاحتمال: في المصدر «لعله»">لعله</span>`:""}${p.w?` — ${esc(p.w)}`:""}${srcRef(p.s)}${p.x?` <small class="ref">[من ترجمته هو]</small>`:""}</li>`;
 }
 /* الصلة المذكورة في بطاقة الطرف الآخر تظهر هنا أيضاً، مع مصدرها من ترجمته هو */
 function recip(id,arr,key){const have=new Set((arr||[]).map(p=>p.r).filter(Boolean)),other=key==="st"?"t":"st",add=[];
-  ((key==="st"?STU[id]:TCH[id])||new Set()).forEach(o=>{if(have.has(o)||!SM[o])return;const e=(bioOf(o)[other]||[]).find(q=>q.r===id);add.push({n:SM[o].name,r:o,x:1,...(e&&e.s?{s:e.s}:{})})});
+  ((key==="st"?STU[id]:TCH[id])||new Set()).forEach(o=>{if(have.has(o)||!SM[o])return;const e=(bioOf(o)[other]||[]).find(q=>q.r===id);add.push({n:SM[o].name,r:o,x:1,...(e&&e.s?{s:e.s}:{}),...(e&&e.lh?{lh:1}:{})})});
   return add.length?(arr||[]).concat(add):arr}
 const DFL={fn:"الاسم","bi.year":"سنة المولد"}; /* أسماء حقول قديمة في «اختلاف الروايات» */
 function bioHtml(id){
@@ -598,7 +598,7 @@ function bioXHtml(id,w){
   const b=bioOf(id),x=b.x,secs=[];
   const sec=(key,t,arr,f,cls="")=>{if(!arr||!arr.length)return"";secs.push([key,t]);return `<h4 id="sx-${key}">${t} <span class="num">(${ar(arr.length)})</span></h4><ul class="${cls}">${arr.map(f).join("")}</ul>`};
   const linkedFirst=arr=>(arr||[]).slice().sort((p,q)=>(!!q.r)-(!!p.r));
-  const who=(p)=>{const r=p.r&&SM[p.r];return r?sLink(r):A(p.n||p.name)+dP(p)};
+  const who=(p)=>{const r=p.r&&SM[p.r];return (r?sLink(r):A(p.n||p.name)+dP(p))+(r&&p.lh?` <span class="chip lh" title="الربط على الاحتمال: في المصدر «لعله»">لعله</span>`:"")};
   const bi=x.bi||{},up=x.up||{},de=x.de||{};
   secs.push(["basic","البيانات الأساسية"]);
   let h=`<h4 id="sx-basic">البيانات الأساسية</h4><dl>
