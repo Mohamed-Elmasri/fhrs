@@ -5,7 +5,7 @@
 set -e
 SITE=/home4/mmelmasri/fhrs.mdarej.com/
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
-FILES="index.html data.js dabt.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js pilot_pre.js pilot_ed.js pilot.js feedback.php"
+FILES="index.html data_core.js data_full.js dabt.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js pilot_pre.js pilot_ed.js pilot.js feedback.php"
 
 # ملفات JS مضغوطة مسبقاً بجانب الأصل (يرسلها .htaccess للمتصفح الذي يقبلها): gzip -9 دائماً، وbrotli إن وُجدت أداته.
 # تُكتب في ملف مؤقت ثم تُنقل، فلا يُرسل ملف ناقص؛ وإن فشل الضغط بقي الأصل وحده ويُرسل كما كان.

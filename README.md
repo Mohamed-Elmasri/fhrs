@@ -6,6 +6,10 @@
 1. ضع ملفات المنشور الجديدة في `src/`.
    الملفات: index.html، data.js، data_mk.js، map.js، himg.js، app.js، data_mk2.js، mk2.js، pilot_pre.js، pilot_ed.js، pilot.js.
 2. شغّل `python3 tools/build_site.py`، فيكتب ملفات الموقع في جذر المستودع.
+   ويولّد من data.js (أصل البيانات، يبقى في المستودع ولا يُنشر) ملفين يُنشران بدله:
+   `data_core.js` (نحو ٤٫٨ م.ب، ٠٫٦٥ م.ب مضغوطاً: ما تحتاجه القوائم والتصفية والبحث، فتظهر بها الصفحة)
+   و`data_full.js` (بقية التراجم والترجمة الجامعة، يحمّله data_core.js في الخلفية بعد ظهور القوائم).
+   البطاقة أو الفهرس أو الطباعة إن طُلبت قبل وصوله تعرض «جارٍ التحميل…» ثم تظهر كما هي.
 3. اعمل commit وpush إلى `main`.
 4. النشر تلقائي: مهمة Cron على السيرفر تشغّل `~/fhrs-autodeploy.sh` كل ١٠ دقائق (وStaging عند الدقائق ٥، ١٥، ٢٥…)، فتسحب main إن جدّ فيه commit وتنفّذ `.cpanel.yml`، وتكتب ما تفعله في `~/fhrs-autodeploy.log`.
    وللنشر اليدوي: في cPanel، افتح Git Version Control، ثم المستودع fhrs، ثم Pull or Deploy. اضغط Update from Remote، ثم Deploy HEAD Commit.
