@@ -2,6 +2,8 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home4/mmelmasri/fhrs.mdarej.com/
+    - (cd $DEPLOYPATH && for f in data.js dabt.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js pilot_pre.js pilot_ed.js pilot.js; do /bin/rm -f $f.gz $f.br; done)
     - /bin/cp index.html data.js data_mk.js map.js himg.js app.js dabt.js data_mk2.js mk2.js pilot_pre.js pilot_ed.js pilot.js feedback.php .htaccess $DEPLOYPATH
+    - (cd $DEPLOYPATH && for f in data.js dabt.js data_mk.js map.js himg.js app.js data_mk2.js mk2.js pilot_pre.js pilot_ed.js pilot.js; do gzip -9 -n -c $f > $f.gz.tmp && mv -f $f.gz.tmp $f.gz || /bin/rm -f $f.gz.tmp; done)
     - /bin/mkdir -p ${DEPLOYPATH}fonts
     - /bin/cp fonts/*.ttf fonts/site-fonts.css ${DEPLOYPATH}fonts/

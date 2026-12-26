@@ -62,6 +62,8 @@ const placeOpts=k=>{const cnt={};Object.values(SPL).forEach(p=>{if(p[k])cnt[p[k]
   REG.forEach(([r,cs])=>{const here=cs.filter(c=>cnt[c]);if(!here.length)return;out.push(["r:"+r,`${r} كله`,r]);here.forEach(c=>out.push(["c:"+c,c,r]))});
   const other=Object.keys(cnt).filter(c=>!CITYREG[c]);if(other.length){other.forEach(c=>out.push(["c:"+c,c,"أخرى"]))}return out};
 const placeTest=k=>(s,v)=>{const c=SPL[s.id]&&SPL[s.id][k];if(!c)return false;return v.startsWith("r:")?CITYREG[c]===v.slice(2):c===v.slice(2)};
+/* القيم التي يجتاز بها العالم placeTest: مدينته وإقليمها */
+const placeKeys=k=>s=>{const c=SPL[s.id]&&SPL[s.id][k];if(!c)return [];return CITYREG[c]?["c:"+c,"r:"+CITYREG[c]]:["c:"+c]};
 
 
 /* ===== رموز الصفوف ===== */
@@ -99,22 +101,37 @@ function facet(cfg){
     d.el.addEventListener("change",()=>update(true));
   });
   cfg.q&&cfg.q.addEventListener("input",()=>update(true));
-  const val=(d,ov)=>ov&&d.id in ov?ov[d.id]:d.el.value;
   const qv=()=>cfg.q?qnorm(cfg.q.value).trim():"";
-  const pass=(it,ov,q)=>(!q||q.split(/\s+/).every(t=>qHas(qt.get(it),t)))&&cfg.dims.every(d=>{const v=val(d,ov);return !v||d.test(it,v)});
+  /* هل يجتاز العنصر البحث (qp: كلماته) وقيم التصفية vs (بترتيب cfg.dims)؟ */
+  const passV=(it,vs,qp)=>(!qp||qp.every(t=>qHas(qt.get(it),t)))&&cfg.dims.every((d,i)=>!vs[i]||d.test(it,vs[i]));
   const EMPTY=Object.fromEntries(cfg.dims.map(d=>[d.id,""]));
   const label=d=>{const o=d.el.selectedOptions[0];return o?o.dataset.l||o.textContent:""};
   const setDims=o=>cfg.dims.forEach(d=>{if(d.id in o)d.el.value=o[d.id]});
+  /* العدّ في مرور واحد: لكل عنصر يُعرف أي التصفيات النشطة لا يجتازها؛ من لا يفشل في شيء فهو في النتائج وفي أساس كل قائمة،
+     ومن يفشل في تصفية واحدة فقط فهو في أساس تلك القائمة وحدها (أي: كل التصفيات الأخرى منطبقة عليه). ثم تُعدّ قيم كل قائمة
+     من أساسها مرة واحدة بـ d.keys (القيم التي يجتاز بها العنصر d.test) بدل تصفية الأساس مرة لكل خيار. النتيجة هي نفسها. */
+  let ran=false;
   function update(reset){
-    const q=qv();const rows=cfg.items.filter(it=>pass(it,null,q));
+    ran=true;
+    const q=qv(),qp=q?q.split(/\s+/):null,vs=cfg.dims.map(d=>d.el.value),nd=vs.length;
+    const rows=[],bases=cfg.dims.map(()=>[]);
+    for(const it of cfg.items){
+      if(qp&&!qp.every(t=>qHas(qt.get(it),t)))continue;
+      let n=0,miss=-1;
+      for(let i=0;i<nd;i++){if(vs[i]&&!cfg.dims[i].test(it,vs[i])){miss=i;if(++n>1)break}}
+      if(!n){rows.push(it);for(let i=0;i<nd;i++)bases[i].push(it)}else if(n===1)bases[miss].push(it);
+    }
     const toks=q?q.split(/\s+/).filter(Boolean):[];QINFO[cfg.key]={toks,map:new Map(toks.length?rows.map(it=>[it,qscore(it,toks)]):[])};
     cfg.render(rows,reset);
-    cfg.dims.forEach(d=>{const base=cfg.items.filter(it=>pass(it,{[d.id]:""},q));
-      [...d.el.options].forEach(o=>{if(!o.value)return;o.textContent=`${o.dataset.l} (${ar(base.filter(it=>d.test(it,o.value)).length)})`})});
+    cfg.dims.forEach((d,i)=>{const base=bases[i];let cnt=null;
+      if(d.keys){cnt=new Map();for(const it of base)for(const k of d.keys(it))cnt.set(k,(cnt.get(k)||0)+1)}
+      for(const o of d.el.options){if(!o.value)continue;
+        const t=`${o.dataset.l} (${ar(cnt?cnt.get(o.value)||0:base.filter(it=>d.test(it,o.value)).length)})`;if(o.textContent!==t)o.textContent=t}});
     if(cfg.cards){
       $(cfg.cards).innerHTML=cfg.cardDefs.map((c,i)=>{
         const on=c.reset?cfg.dims.every(d=>!d.el.value):Object.entries(c.set).every(([k,v])=>$(k).value===v);
-        const n=cfg.items.filter(it=>pass(it,c.reset?EMPTY:c.set,q)).length;
+        const ov=c.reset?EMPTY:c.set,cvs=cfg.dims.map((d,j)=>d.id in ov?ov[d.id]:vs[j]);
+        let n=0;for(const it of cfg.items)if(passV(it,cvs,qp))n++;
         return `<button type="button" class="card${c.reset?" all":""}" data-card="${i}" aria-pressed="${on}"><b class="num">${ar(n)}</b><span>${esc(c.l)}</span></button>`}).join("");
     }
     const chips=[];
@@ -132,7 +149,9 @@ function facet(cfg){
     else setDims(c.set);
     update(true)});
   try{const s=JSON.parse(localStorage.getItem("madarij-f-"+cfg.key)||"null");if(s){if(cfg.q)cfg.q.value=s.q||"";cfg.dims.forEach(d=>{const v=s.d&&s.d[d.id];if(v&&[...d.el.options].some(o=>o.value===v))d.el.value=v})}}catch(e){}
-  return {update,setDims:(o)=>{setDims({...EMPTY,...o});cfg.q&&(cfg.q.value="");update(true)}};
+  /* ensure: يحسب القسم أول مرة يُحتاج إليه (فتح تبويبه أو وقت فراغ بعد ظهور الكتب) */
+  const ensure=()=>{if(!ran)update(true)};
+  return {update,ensure,setDims:(o)=>{setDims({...EMPTY,...o});cfg.q&&(cfg.q.value="");update(true)}};
 }
 
 /* ===== عدادات ===== */
@@ -151,6 +170,8 @@ function showView(v){
   VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);
   try{localStorage.setItem("madarij-view",v)}catch(e){}
   try{history.replaceState(null,"","#"+v)}catch(e){}
+  /* قائمة العلماء تُحسب أول مرة يُفتح تبويبها (إن لم تُحسب في وقت الفراغ بعد البدء) */
+  if(v==="sch")try{FS.ensure()}catch(e){if(!(e instanceof ReferenceError))console.error(e)}
   if(v==="idx")setTimeout(()=>{try{if(toEx)IXCUR="amthila";ixOpen()}catch(e){console.error(e)}})
 }
 tabs.forEach(t=>t.addEventListener("click",()=>showView(t.dataset.v)));
@@ -190,11 +211,11 @@ const FB=facet({key:"books",items:B,q:$("q-books"),act:"act-books",cards:"cards-
   qtext:b=>b.t+" "+(SM[b.a]?.name||"")+" "+(b.n||""),
   qfields:b=>[["العنوان",b.t],...(b.al||[]).map(x=>["اسم آخر",x]),["المؤلف",SM[b.a]?.name],["اسم المؤلف",(BIO[b.a]||{}).fn],["التعريف",b.df&&b.df.replace(/\s*\[\[.*?\]\]/g,"").replace(/\{s:(\w+)\}/g,(m,i)=>SM[i]?SM[i].name:"").replace(/\{b:(\w+)\}/g,(m,i)=>BM[i]?BM[i].t:"")],["ملاحظة",b.n]],
   dims:[
-    {id:"f-fann",all:"كل الفنون",opts:()=>[["فروع","فروع الفقه"],...FANNORDER.filter(f=>B.some(b=>b.ty===f)).map(f=>[f,f])],test:(b,v)=>fannOf(b)===v},
-    {id:"f-type",all:"كل الأشكال",opts:()=>[...FORMS.filter(f=>B.some(b=>b.ty===f)).map(f=>[f,f]),["نظم|مختصر","منظومات ومختصرات معاً"]],test:(b,v)=>v.split("|").includes(b.ty)},
-    {id:"f-stage",all:"كل مراحل مدارج",opts:()=>STAGES.map(s=>[s,s]),test:(b,v)=>b.st===v},
-    {id:"f-bcent",all:"كل القرون",opts:()=>centOpts(B.map(b=>SM[b.a]?.d)),test:(b,v)=>String(centOf(SM[b.a]?.d))===v},
-    {id:"f-btb",all:"كل الطبقات",opts:()=>[1,2,3].map(i=>[String(i),TBN[i]]),test:(b,v)=>SM[b.a]&&String(tb(SM[b.a]))===v},
+    {id:"f-fann",all:"كل الفنون",opts:()=>[["فروع","فروع الفقه"],...FANNORDER.filter(f=>B.some(b=>b.ty===f)).map(f=>[f,f])],test:(b,v)=>fannOf(b)===v,keys:b=>[fannOf(b)]},
+    {id:"f-type",all:"كل الأشكال",opts:()=>[...FORMS.filter(f=>B.some(b=>b.ty===f)).map(f=>[f,f]),["نظم|مختصر","منظومات ومختصرات معاً"]],test:(b,v)=>v.split("|").includes(b.ty),keys:b=>b.ty==="نظم"||b.ty==="مختصر"?[b.ty,"نظم|مختصر"]:[b.ty]},
+    {id:"f-stage",all:"كل مراحل مدارج",opts:()=>STAGES.map(s=>[s,s]),test:(b,v)=>b.st===v,keys:b=>[b.st]},
+    {id:"f-bcent",all:"كل القرون",opts:()=>centOpts(B.map(b=>SM[b.a]?.d)),test:(b,v)=>String(centOf(SM[b.a]?.d))===v,keys:b=>[String(centOf(SM[b.a]?.d))]},
+    {id:"f-btb",all:"كل الطبقات",opts:()=>[1,2,3].map(i=>[String(i),TBN[i]]),test:(b,v)=>SM[b.a]&&String(tb(SM[b.a]))===v,keys:b=>SM[b.a]?[String(tb(SM[b.a]))]:[]},
     {id:"f-bflag",all:"كل الكتب",opts:()=>[["k","له شروح أو حواشٍ"],["core","متن محوري في المدخل"],["rec","يوصي به القعيمي"],["orph","خدمة بلا أصل معروف"],["pr","مطبوع"],["prpart","طُبع بعضه"],["np","نصّ المدخل على أنه لم يُطبع"]],
       test:(b,v)=>v==="k"?kids(b.id).length>0:v==="core"?!!b.core:v==="rec"?b.r===1:v==="pr"?!!b.pr:v==="prpart"?b.pr===2:v==="np"?!!b.np:isOrph(b)}],
   cardDefs:[{l:"كل الكتب",reset:true},{l:"متون",set:{"f-type":"متن"}},{l:"شروح",set:{"f-type":"شرح"}},{l:"حواشٍ",set:{"f-type":"حاشية"}},{l:"منظومات ومختصرات",set:{"f-type":"نظم|مختصر"}}],
@@ -348,18 +369,20 @@ function renderSch(rows,reset){
   const more=$("sch-more"); more.hidden=list.length<=sLimit;
   more.textContent=`عرض المزيد (${ar(list.length-sLimit)} متبقٍّ)`;
 }
+/* القيم التي يجتاز بها العالم تصفية «شيوخ عالم وتلاميذه»: من هو شيخه أو تلميذه (s في TCH[v] ⇔ v في STU[s]) */
+const relKeys=s=>{const a=TCH[s.id],b=STU[s.id];if(!a)return b?[...b]:[];if(!b)return [...a];const o=[...a];b.forEach(x=>{if(!a.has(x))o.push(x)});return o};
 const relList=DATA.S.filter(s=>nT(s.id)+nS(s.id)>0).sort((a,b)=>sortKey(a)-sortKey(b));
 const FS=facet({key:"sch",items:DATA.S,q:$("q-sch"),act:"act-sch",cards:"cards-sch",more:"more-sch",
   qtext:s=>s.name+" "+(s.note||"")+" "+(bioOf(s.id).fn||""),
   boost:s=>Math.min(nS(s.id)+nT(s.id),300)/600,
   qfields:s=>{const b=bioOf(s.id),x=b.x||{};return [["الاسم",s.name],["الكنية واللقب",x.kn],["الاسم الكامل",b.fn],["التعريف",s.note]]},
   dims:[
-    {id:"f-tb",all:"كل الطبقات",opts:()=>[1,2,3].map(i=>[String(i),TBN[i]]),test:(s,v)=>String(tb(s))===v},
-    {id:"f-scent",all:"كل القرون",opts:()=>centOpts(DATA.S.map(s=>s.d)),test:(s,v)=>String(centOf(s.d))===v},
-    {id:"f-rel",all:"شيوخ عالم وتلاميذه…",opts:()=>relList.map(s=>[s.id,s.name,TBN[tb(s)]]),test:(s,v)=>(TCH[v]||new Set()).has(s.id)||(STU[v]||new Set()).has(s.id)},
-    {id:"f-bpl",all:"كل بلدان المولد",opts:()=>placeOpts("b"),test:placeTest("b")},
-    {id:"f-dpl",all:"كل بلدان الوفاة",opts:()=>placeOpts("d"),test:placeTest("d")},
-    {id:"f-bio",all:"كل التراجم",opts:()=>[["x","ترجمة موسّعة"],["short","ترجمة مختصرة"],["none","بلا ترجمة"]],test:(s,v)=>{const b=BIO[s.id];return v==="x"?!!(b&&b.x):v==="short"?!!(b&&!b.x):!b}},
+    {id:"f-tb",all:"كل الطبقات",opts:()=>[1,2,3].map(i=>[String(i),TBN[i]]),test:(s,v)=>String(tb(s))===v,keys:s=>[String(tb(s))]},
+    {id:"f-scent",all:"كل القرون",opts:()=>centOpts(DATA.S.map(s=>s.d)),test:(s,v)=>String(centOf(s.d))===v,keys:s=>[String(centOf(s.d))]},
+    {id:"f-rel",all:"شيوخ عالم وتلاميذه…",opts:()=>relList.map(s=>[s.id,s.name,TBN[tb(s)]]),test:(s,v)=>(TCH[v]||new Set()).has(s.id)||(STU[v]||new Set()).has(s.id),keys:relKeys},
+    {id:"f-bpl",all:"كل بلدان المولد",opts:()=>placeOpts("b"),test:placeTest("b"),keys:placeKeys("b")},
+    {id:"f-dpl",all:"كل بلدان الوفاة",opts:()=>placeOpts("d"),test:placeTest("d"),keys:placeKeys("d")},
+    {id:"f-bio",all:"كل التراجم",opts:()=>[["x","ترجمة موسّعة"],["short","ترجمة مختصرة"],["none","بلا ترجمة"]],test:(s,v)=>{const b=BIO[s.id];return v==="x"?!!(b&&b.x):v==="short"?!!(b&&!b.x):!b},keys:s=>{const b=BIO[s.id];return [b&&b.x?"x":b?"short":"none"]}},
     {id:"f-sflag",all:"كل العلماء",opts:()=>[["works","له كتب في الموسوعة"],["links","له صلات شيوخ وتلاميذ"],["fam","له أسرة علمية"],["disc","فيه خلاف في سنة الوفاة"],["c","معاصر"]],
       test:(s,v)=>v==="works"?worksOf(s.id).length>0:v==="links"?nT(s.id)+nS(s.id)>0:v==="fam"?famOf(s):v==="disc"?discOf(s):!!s.c},
     {id:"f-ssrc",all:"كل المصادر",opts:()=>SRCOPTS,test:srcOk}],
@@ -1573,10 +1596,14 @@ async function bpMake(q,o,report){ /* يُنشأ على دفعات: كل دفع�
 
 /* ===== البدء ===== */
 document.querySelectorAll("#lg-star").forEach(e=>e.innerHTML=SVG_STAR);document.querySelectorAll("#lg-book").forEach(e=>e.innerHTML=SVG_BOOK);
-FB.update(true);FS.update(true);FE.update(true);renderTree();
+/* الكتب أولاً؛ العلماء والأمثلة تُحسب عند فتح تبويبها أو في أول وقت فراغ، حتى لا يطول انتظار الصفحة الأولى */
+FB.update(true);renderTree();
 (function(){let v=null;try{const h=(location.hash||"").slice(1);if(VIEWS.includes(h))v=h}catch(e){}
   if(!v)try{v=localStorage.getItem("madarij-view")}catch(e){}
   if(v&&VIEWS.includes(v))showView(v)})();
+document.body.classList.remove("loading");
+{const idle=window.requestIdleCallback||(f=>setTimeout(f,300));
+ idle(()=>{try{FS.ensure()}catch(e){console.error(e)}idle(()=>{try{FE.ensure()}catch(e){console.error(e)}})})}
 /* ===== الإعدادات (٢٠٢٦-١٠-٢٢) ===== */
 const SVG_BACK=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
 const SET_SCH=[["jamia","الترجمة الجامعة"],["note","التعريف"],["basic","البيانات الأساسية"],["fam","الأسرة"],["kh","صفاته الخُلقية"],["so","علاقاته الاجتماعية"],["ib","عبادته وزهده"],["t","شيوخه"],["st","تلامذته"],["works","كتبه في الموسوعة"],["tg","الكتب التي درّسها"],["po","المناصب والوظائف"],["jr","رحلاته"],["mi","جوانب متنوعة من سيرته"],["df","اختلاف الروايات والمصادر"],["cov","عن هذه الترجمة"]];
